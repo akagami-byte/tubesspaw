@@ -1,0 +1,161 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ProgramAudit;
+use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
+
+class ProgramAuditController extends Controller
+{
+    /**
+     * Tampilkan daftar program audit
+     */
+    public function index()
+    {
+        $programs = ProgramAudit::where('created_by', auth()->id())->get();
+        return view('asesor.programaudit.programaudit', compact('programs'));
+    }
+
+    /**
+     * Form create program audit
+     */
+    public function create()
+    {
+        $programs = ProgramAudit::where('created_by', auth()->id())->get();
+        return view('asesor.programaudit.popup-programaudit', compact('programs'));
+    }
+
+    /**
+     * Simpan program audit baru
+     */
+    public function store(Request $request): JsonResponse
+    {
+        try {
+            $validated = $request->validate([
+                'nama' => 'required|string',
+                'unit_kerja' => 'required|string',
+                'tahun' => 'required|integer|min:2020|max:2099',
+                'deskripsi' => 'nullable|string',
+                'status' => 'required|in:draft,aktif,selesai'
+            ]);
+
+            $validated['created_by'] = auth()->id();
+            $program = ProgramAudit::create($validated);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Program audit berhasil dibuat',
+                'data' => $program
+            ], 201);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validasi gagal',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal membuat program audit: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Tampilkan detail program audit
+     */
+    public function show(ProgramAudit $program)
+    {
+        $program->load('jadwalAudits', 'pertanyaanAudits');
+        $programs = ProgramAudit::where('created_by', auth()->id())->get();
+        return view('asesor.programaudit.programaudit', compact('programs', 'program'));
+    }
+
+    /**
+     * Form edit program audit
+     */
+    public function edit(ProgramAudit $program)
+    {
+        $programs = ProgramAudit::where('created_by', auth()->id())->get();
+        return view('asesor.programaudit.programaudit', compact('programs', 'program'));
+    }
+
+    /**
+     * Update program audit
+     */
+    public function update(Request $request, ProgramAudit $program): JsonResponse
+    {
+        try {
+            $validated = $request->validate([
+                'nama' => 'required|string',
+                'unit_kerja' => 'required|string',
+                'tahun' => 'required|integer|min:2020|max:2099',
+                'deskripsi' => 'nullable|string',
+                'status' => 'required|in:draft,aktif,selesai'
+            ]);
+
+            $program->update($validated);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Program audit berhasil diperbarui',
+                'data' => $program
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validasi gagal',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal memperbarui program audit: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Hapus program audit
+     */
+    public function destroy(ProgramAudit $program): JsonResponse
+    {
+        try {
+            // Cek jika sudah ada jadwal audit yang menggunakan program ini
+            if ($program->jadwalAudits()->count() > 0) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Tidak bisa menghapus program audit yang sudah memiliki jadwal'
+                ], 422);
+            }
+
+            $program->delete();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Program audit berhasil dihapus'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menghapus program audit: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * API - Get daftar program audit untuk dropdown
+     */
+    public function getList(): JsonResponse
+    {
+        $programs = ProgramAudit::select('id', 'Standar', 'Unit Kerja', 'waktu')
+                        ->orderBy('Unit Kerja')
+                        ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $programs
+        ]);
+    }
+}
