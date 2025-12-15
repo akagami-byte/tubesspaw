@@ -7,6 +7,7 @@ use App\Http\Controllers\ProgramAuditController;
 use App\Http\Controllers\PertanyaanAuditController;
 use App\Http\Controllers\VerifikasiAuditController;
 use App\Http\Controllers\SelfAssessmentController;
+use App\Http\Controllers\Api\AsesorController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -22,17 +23,40 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
 // Dashboard (protected route - role-based)
+// Dashboard (protected route - role-based)
 Route::get('/dashboard', function () {
-    if (Auth::user()->role === 'Asesor') {
+    $user = Auth::user();
+    
+    if ($user->role === 'Asesor') {
         return view('asesor.dashboard');
-    } elseif (Auth::user()->role === 'Asesi') {
-        return view('asesi.dashboard');
+    } elseif ($user->role === 'Asesi') {
+        $selfAssessments = App\Models\SelfAssessment::where('asesi_id', $user->id)
+            ->with(['jadwalAudit.programAudit', 'jawabanAssessments'])
+            ->latest()
+            ->get();
+            
+        $totalSelesai = $selfAssessments->where('status', 'verified')->count();
+        $belumDiisi = $selfAssessments->where('status', 'draft')->count();
+        $belumDinilai = $selfAssessments->where('status', 'submitted')->count();
+            
+        return view('asesi.dashboard', [
+            'selfAssessments' => $selfAssessments,
+            'totalSelesai' => $totalSelesai,
+            'belumDiisi' => $belumDiisi,
+            'belumDinilai' => $belumDinilai
+        ]);
     }
     return view('admin.dashboard');
 })->middleware('auth')->name('dashboard');
 
 // Protected routes - require auth
 Route::middleware(['auth'])->group(function () {
+    
+    // ========== API ROUTES ==========
+    Route::prefix('/api')->group(function () {
+        Route::get('/asesor/available', [AsesorController::class, 'getAvailableAsesor']);
+        Route::get('/asesor/{id}', [AsesorController::class, 'getAsesorDetail']);
+    });
     
     // ========== ASESOR ROUTES ==========
     Route::middleware('role:Asesor')->group(function () {
@@ -82,6 +106,9 @@ Route::middleware(['auth'])->group(function () {
     // ========== ASESI ROUTES ==========
     Route::middleware('role:Asesi')->group(function () {
         
+        // Jadwal Audit Route (ASESI)
+        Route::get('/jadwal-program', [JadwalAuditController::class, 'indexAsesi'])->name('jadwal-audit.asesi');
+
         // Self Assessment Routes (ASESI)
         Route::prefix('/self-assessment')->name('self-assessment.')->group(function () {
             Route::get('/', [SelfAssessmentController::class, 'index'])->name('index');

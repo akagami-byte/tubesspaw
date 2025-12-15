@@ -47,13 +47,21 @@ class StoreJadwalAuditRequest extends FormRequest
     public function withValidator($validator)
     {
         $validator->after(function ($validator) {
+            // Normalize anggota_ids to array of integers
+            $anggotaIds = $this->anggota_ids ?? [];
+            if (!is_array($anggotaIds)) {
+                $anggotaIds = [];
+            }
+            $anggotaIds = array_map('intval', $anggotaIds);
+            $ketuaId = (int) $this->ketua_id;
+
             // Validasi: ketua tidak boleh ada di anggota
-            if ($this->ketua_id && in_array($this->ketua_id, $this->anggota_ids ?? [])) {
+            if ($ketuaId && in_array($ketuaId, $anggotaIds, true)) {
                 $validator->errors()->add('ketua_id', 'Ketua tim tidak boleh menjadi anggota');
             }
 
             // Validasi: semua user harus role 'Asesor'
-            $userIds = array_merge([$this->ketua_id], $this->anggota_ids ?? []);
+            $userIds = array_merge([$ketuaId], $anggotaIds);
             $users = User::whereIn('id', $userIds)->get();
             
             foreach ($users as $user) {

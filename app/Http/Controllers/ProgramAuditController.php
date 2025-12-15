@@ -33,7 +33,7 @@ class ProgramAuditController extends Controller
     {
         try {
             $validated = $request->validate([
-                'nama' => 'required|string',
+                'nama_program' => 'required|string',
                 'unit_kerja' => 'required|string',
                 'tahun' => 'required|integer|min:2020|max:2099',
                 'deskripsi' => 'nullable|string',
@@ -77,8 +77,11 @@ class ProgramAuditController extends Controller
      */
     public function edit(ProgramAudit $program)
     {
-        $programs = ProgramAudit::where('created_by', auth()->id())->get();
-        return view('asesor.programaudit.programaudit', compact('programs', 'program'));
+        $program->load('pertanyaanAudits');
+        return view('asesor.programaudit.tambahpertanyaan.tambahpertanyaan', [
+            'program' => $program,
+            'title' => 'Kelola Pertanyaan Program'
+        ]);
     }
 
     /**
@@ -88,7 +91,7 @@ class ProgramAuditController extends Controller
     {
         try {
             $validated = $request->validate([
-                'nama' => 'required|string',
+                'nama_program' => 'required|string',
                 'unit_kerja' => 'required|string',
                 'tahun' => 'required|integer|min:2020|max:2099',
                 'deskripsi' => 'nullable|string',
@@ -149,8 +152,8 @@ class ProgramAuditController extends Controller
      */
     public function getList(): JsonResponse
     {
-        $programs = ProgramAudit::select('id', 'Standar', 'Unit Kerja', 'waktu')
-                        ->orderBy('Unit Kerja')
+        $programs = ProgramAudit::select('id', 'nama_program', 'unit_kerja', 'tahun')
+                        ->orderBy('unit_kerja')
                         ->get();
 
         return response()->json([

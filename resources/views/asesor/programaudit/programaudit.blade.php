@@ -54,7 +54,7 @@
             @foreach($programs as $program)
               <tr class="hover:bg-gray-50 transition">
                 <td class="px-6 py-4">
-                  <p class="font-semibold text-gray-900">{{ $program->nama }}</p>
+                  <p class="font-semibold text-gray-900">{{ $program->nama_program }}</p>
                   <p class="text-sm text-gray-600 mt-1">{{ Str::limit($program->deskripsi, 50) }}</p>
                 </td>
                 <td class="px-6 py-4 text-gray-700">{{ $program->unit_kerja }}</td>
@@ -131,13 +131,13 @@
         <label class="block text-sm font-semibold text-gray-700 mb-2">Nama Program <span class="text-red-500">*</span></label>
         <input 
           type="text" 
-          name="nama" 
-          id="nama" 
+          name="nama_program" 
+          id="nama_program" 
           placeholder="Contoh: Audit Keamanan Data 2024"
           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           required
         />
-        <p class="text-xs text-red-500 mt-1 hidden" id="errorNama"></p>
+        <p class="text-xs text-red-500 mt-1 hidden" id="errorNamaProgram"></p>
       </div>
 
       <!-- Unit Kerja -->
@@ -231,7 +231,7 @@
         if (data.success) {
           const program = data.data;
           programIdInput.value = program.id;
-          document.getElementById('nama').value = program.nama || '';
+          document.getElementById('nama_program').value = program.nama_program || '';
           document.getElementById('unit_kerja').value = program.unit_kerja || '';
           document.getElementById('tahun').value = program.tahun || '';
           document.getElementById('status').value = program.status || '';
@@ -298,7 +298,10 @@
         location.reload();
       } else if (data.errors) {
         Object.entries(data.errors).forEach(([field, messages]) => {
-          const errorEl = document.getElementById(`error${field.charAt(0).toUpperCase() + field.slice(1).replace(/_/g, '')}`);
+          // Convert snake_case to CamelCase (e.g. nama_program -> namaProgram)
+          const camelField = field.replace(/_([a-z])/g, (g) => g[1].toUpperCase());
+          const errorId = `error${camelField.charAt(0).toUpperCase() + camelField.slice(1)}`;
+          const errorEl = document.getElementById(errorId);
           if (errorEl) {
             errorEl.textContent = messages[0];
             errorEl.classList.remove('hidden');
@@ -337,5 +340,6 @@
   modal.addEventListener('click', (e) => {
     if (e.target === modal) closeModal();
   });
+
 </script>
 @endsection

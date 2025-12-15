@@ -17,7 +17,6 @@ class VerifikasiAudit extends Model
         'verified_by',
         'target',
         'realisasi',
-        'persentase',
         'status',
         'catatan',
         'verified_at'
@@ -49,15 +48,7 @@ class VerifikasiAudit extends Model
         return $this->belongsTo(User::class, 'verified_by');
     }
 
-    // Auto-calculate persentase before saving
-    protected static function booted(): void
-    {
-        static::saving(function (VerifikasiAudit $model) {
-            $model->persentase = $model->target > 0
-                ? (int) round(($model->realisasi / max($model->target, 1)) * 100)
-                : 0;
-        });
-    }
+    // Auto-calculate persentase removed because it is a generated column in DB
 
     // Status label
     public function getStatusLabelAttribute(): string

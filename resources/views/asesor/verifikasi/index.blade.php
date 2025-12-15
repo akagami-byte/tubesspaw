@@ -1,156 +1,89 @@
-@extends('layouts.asesor')
-
-@section('content')
-<div class="min-h-screen bg-gray-50 p-6">
-    <div class="max-w-7xl mx-auto">
-        <!-- Header -->
-        <div class="mb-8">
-            <h1 class="text-3xl font-bold text-gray-900">{{ $title }}</h1>
-            <p class="text-gray-600 mt-2">Verifikasi self assessment yang telah disubmit oleh asesi</p>
-        </div>
-
-        <!-- Alert Messages -->
-        @if (session('success'))
-            <div class="mb-4 p-4 bg-green-50 border border-green-200 rounded-lg text-green-800">
-                {{ session('success') }}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Verifikasi - BPJS Kesehatan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Poppins', sans-serif; }</style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-green-500 text-white flex flex-col shadow-xl z-20 hidden md:flex">
+             <div class="p-6 flex flex-col items-center border-b border-green-400">
+                <h3 class="font-semibold text-lg">Asesor</h3>
             </div>
-        @endif
+            <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+                <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-white hover:bg-green-600 rounded-lg transition">Dashboard</a>
+                <a href="{{ route('verifikasi.index') }}" class="flex items-center gap-3 px-4 py-3 text-sm font-medium bg-white text-green-700 rounded-lg shadow-sm">Verifikasi Assessment</a>
+            </nav>
+        </aside>
 
-        @if (session('error'))
-            <div class="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-800">
-                {{ session('error') }}
-            </div>
-        @endif
+        <div class="flex-1 flex flex-col h-screen overflow-hidden relative">
+            <header class="h-16 bg-indigo-700 flex items-center justify-between px-6 shadow-md z-10 shrink-0">
+                <h1 class="text-white text-lg font-semibold tracking-wide">Daftar Self Assessment (Perlu Verifikasi)</h1>
+            </header>
 
-        <!-- Filter Section -->
-        <div class="bg-white rounded-lg shadow p-6 mb-6">
-            <form method="GET" action="{{ route('verifikasi.index') }}" class="flex gap-4 flex-wrap">
-                <div class="flex-1 min-w-200">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Program Audit</label>
-                    <select name="program_audit_id" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
-                        <option value="">-- Semua Program --</option>
-                        @foreach ($programs as $prog)
-                            <option value="{{ $prog->id }}" {{ request('program_audit_id') == $prog->id ? 'selected' : '' }}>
-                                {{ $prog->nama }} - {{ $prog->unit_kerja }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div class="flex-1 min-w-200">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
-                    <select name="status" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
-                        <option value="">-- Semua Status --</option>
-                        <option value="belum_verifikasi" {{ request('status') == 'belum_verifikasi' ? 'selected' : '' }}>Belum Verifikasi</option>
-                        <option value="lulus" {{ request('status') == 'lulus' ? 'selected' : '' }}>Lulus</option>
-                        <option value="tidak_lulus" {{ request('status') == 'tidak_lulus' ? 'selected' : '' }}>Tidak Lulus</option>
-                    </select>
-                </div>
-
-                <div class="flex items-end">
-                    <button type="submit" class="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium transition">
-                        Filter
-                    </button>
-                </div>
-            </form>
-        </div>
-
-        <!-- Verifikasi List -->
-        @if ($verifikasi->isEmpty())
-            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center">
-                <p class="text-yellow-800 font-medium">Tidak ada self assessment yang perlu diverifikasi.</p>
-            </div>
-        @else
-            <div class="bg-white rounded-lg shadow overflow-hidden">
-                <table class="w-full">
-                    <thead class="bg-gradient-to-r from-green-400 to-green-500 text-white">
-                        <tr>
-                            <th class="px-6 py-4 text-left text-sm font-semibold">Asesi</th>
-                            <th class="px-6 py-4 text-left text-sm font-semibold">Program</th>
-                            <th class="px-6 py-4 text-left text-sm font-semibold">Pertanyaan</th>
-                            <th class="px-6 py-4 text-center text-sm font-semibold">Target (%)</th>
-                            <th class="px-6 py-4 text-center text-sm font-semibold">Realisasi (%)</th>
-                            <th class="px-6 py-4 text-center text-sm font-semibold">Persentase</th>
-                            <th class="px-6 py-4 text-left text-sm font-semibold">Status</th>
-                            <th class="px-6 py-4 text-left text-sm font-semibold">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-200">
-                        @foreach ($verifikasi as $item)
-                            <tr class="hover:bg-gray-50 transition">
-                                <td class="px-6 py-4">
-                                    <p class="font-semibold text-gray-900">{{ $item->jawabanAssessment->selfAssessment->asesi->nama }}</p>
-                                    <p class="text-sm text-gray-500">{{ $item->jawabanAssessment->selfAssessment->asesi->email }}</p>
-                                </td>
-                                <td class="px-6 py-4 text-gray-700">
-                                    <p class="font-medium">{{ $item->programAudit->nama }}</p>
-                                    <p class="text-sm text-gray-500">{{ $item->programAudit->unit_kerja }}</p>
-                                </td>
-                                <td class="px-6 py-4">
-                                    <p class="text-sm text-gray-700 line-clamp-2">{{ Str::limit($item->jawabanAssessment->pertanyaanAudit->pertanyaan, 50) }}</p>
-                                </td>
-                                <td class="px-6 py-4 text-center">
-                                    <span class="inline-block px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
-                                        {{ $item->target }}%
-                                    </span>
-                                </td>
-                                <td class="px-6 py-4 text-center">
-                                    <span class="inline-block px-3 py-1 rounded-full text-sm font-medium bg-amber-100 text-amber-800">
-                                        {{ $item->realisasi }}%
-                                    </span>
-                                </td>
-                                <td class="px-6 py-4 text-center">
-                                    <p class="font-semibold text-gray-900">{{ $item->persentase }}%</p>
-                                </td>
-                                <td class="px-6 py-4">
-                                    @php
-                                        $statusClass = match($item->status) {
-                                            'belum_verifikasi' => 'bg-gray-100 text-gray-800',
-                                            'lulus' => 'bg-green-100 text-green-800',
-                                            'tidak_lulus' => 'bg-red-100 text-red-800',
-                                            default => 'bg-gray-100 text-gray-800'
-                                        };
-                                        $statusLabel = match($item->status) {
-                                            'belum_verifikasi' => 'Belum Verifikasi',
-                                            'lulus' => 'Lulus',
-                                            'tidak_lulus' => 'Tidak Lulus',
-                                            default => 'Unknown'
-                                        };
-                                    @endphp
-                                    <span class="inline-block px-3 py-1 rounded-full text-sm font-medium {{ $statusClass }}">
-                                        {{ $statusLabel }}
-                                    </span>
-                                </td>
-                                <td class="px-6 py-4">
-                                    <div class="flex gap-2">
-                                        <a href="{{ route('verifikasi.show', $item) }}" class="inline-flex items-center gap-1 px-3 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm font-medium transition">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                            </svg>
-                                            Lihat
+            <main class="flex-1 overflow-y-auto bg-gray-100 p-4 md:p-8 relative">
+                <div class="max-w-7xl mx-auto bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                    <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                        <h2 class="text-lg font-semibold text-gray-800">Antrean Verifikasi</h2>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50/50 text-xs text-gray-500 uppercase tracking-wider border-b border-gray-100">
+                                    <th class="px-6 py-4 font-medium">Tanggal Submit</th>
+                                    <th class="px-6 py-4 font-medium">Asesi</th>
+                                    <th class="px-6 py-4 font-medium">Unit Kerja</th>
+                                    <th class="px-6 py-4 font-medium">Status</th>
+                                    <th class="px-6 py-4 font-medium text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-50">
+                                @forelse($assessments as $item)
+                                <tr class="hover:bg-gray-50 transition-colors group">
+                                    <td class="px-6 py-4 text-sm text-gray-600">
+                                        {{ $item->submitted_at ? \Carbon\Carbon::parse($item->submitted_at)->format('d M Y H:i') : '-' }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="text-sm font-medium text-gray-900">{{ $item->asesi->nama }}</div>
+                                        <div class="text-xs text-gray-500">{{ $item->asesi->npp }}</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-600">
+                                        {{ $item->jadwalAudit->programAudit->unit_kerja }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                                            {{ $item->status == 'verified' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800' }}">
+                                            {{ ucfirst($item->status) }}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 text-right">
+                                        <a href="{{ route('verifikasi.create', $item->id) }}" class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                            {{ $item->status == 'verified' ? 'Edit Verifikasi' : 'Verifikasi' }}
                                         </a>
-                                        @if ($item->status === 'belum_verifikasi')
-                                            <a href="{{ route('verifikasi.show', $item) }}" class="inline-flex items-center gap-1 px-3 py-2 bg-teal-500 text-white rounded hover:bg-teal-600 text-sm font-medium transition">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                                                </svg>
-                                                Verifikasi
-                                            </a>
-                                        @endif
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-
-                <!-- Pagination -->
-                <div class="px-6 py-4 border-t bg-gray-50 flex justify-center">
-                    {{ $verifikasi->render() }}
+                                    </td>
+                                </tr>
+                                @empty
+                                <tr>
+                                    <td colspan="5" class="px-6 py-12 text-center text-gray-400 text-sm">
+                                        Belum ada self assessment yang perlu diverifikasi.
+                                    </td>
+                                </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                     <div class="px-6 py-4 border-t border-gray-100">
+                        {{ $assessments->links() }}
+                    </div>
                 </div>
-            </div>
-        @endif
+            </main>
+        </div>
     </div>
-</div>
-@endsection
+</body>
+</html>

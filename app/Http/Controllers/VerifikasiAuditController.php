@@ -25,17 +25,18 @@ class VerifikasiAuditController extends Controller
 
         $filters = $request->only(['program_audit_id', 'status']);
 
-        // Get verifikasi yang dibuat oleh user (atau filter by program)
-        $verifikasi = VerifikasiAudit::query()
-            ->with([
-                'programAudit',
-                'jawabanAssessment.selfAssessment.asesi',
-                'jawabanAssessment.pertanyaanAudit',
-                'verifiedBy'
-            ])
-            ->when($filters['program_audit_id'] ?? null, fn ($q, $value) => $q->where('program_audit_id', $value))
+        // Get self assessment yang submitted atau verified (untuk history)
+        $assessments = SelfAssessment::query()
+            ->with(['asesi', 'jadwalAudit.programAudit', 'verifikasiAudits']) // Eager load relations
+            ->whereHas('jadwalAudit.programAudit', function ($q) {
+                $q->where('created_by', Auth::id()); // Hanya program yang dibuat asesor terkait
+            })
+            ->when($filters['program_audit_id'] ?? null, fn ($q, $value) => 
+                $q->whereHas('jadwalAudit', fn($sq) => $sq->where('program_audit_id', $value))
+            )
             ->when($filters['status'] ?? null, fn ($q, $value) => $q->where('status', $value))
-            ->orderByDesc('created_at')
+            ->whereIn('status', ['submitted', 'verified']) // Hanya tampilkan yang sudah submit
+            ->latest()
             ->paginate(10)
             ->withQueryString();
 
@@ -46,7 +47,7 @@ class VerifikasiAuditController extends Controller
 
         return view('asesor.verifikasi.index', [
             'title' => 'Verifikasi Self Assessment',
-            'verifikasi' => $verifikasi,
+            'assessments' => $assessments,
             'programs' => $programs,
             'filters' => $filters,
         ]);
@@ -97,7 +98,7 @@ class VerifikasiAuditController extends Controller
     /**
      * Simpan verifikasi
      */
-    public function store(Request $request, SelfAssessment $selfAssessment): JsonResponse
+    public function store(Request $request, SelfAssessment $selfAssessment)
     {
         $program = $selfAssessment->jadwalAudit->programAudit;
         if ($program->created_by !== Auth::id()) {
@@ -145,20 +146,12 @@ class VerifikasiAuditController extends Controller
             // Update status self assessment menjadi verified
             $selfAssessment->update(['status' => 'verified']);
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Verifikasi berhasil disimpan'
-            ]);
+            return redirect()->route('verifikasi.index')
+                ->with('success', 'Verifikasi berhasil disimpan');
         } catch (\Illuminate\Validation\ValidationException $e) {
-            return response()->json([
-                'success' => false,
-                'errors' => $e->errors()
-            ], 422);
+            return back()->withErrors($e->errors())->withInput();
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Gagal menyimpan verifikasi: ' . $e->getMessage()
-            ], 500);
+            return back()->with('error', 'Gagal menyimpan verifikasi: ' . $e->getMessage())->withInput();
         }
     }
 

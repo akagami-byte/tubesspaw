@@ -1,199 +1,118 @@
-@extends('layouts.asesor')
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ $title }} - BPJS Kesehatan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
 
-@section('title', $title)
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar (Simplified from existing) -->
+        <aside class="w-64 bg-green-500 text-white flex flex-col shadow-xl z-20 hidden md:flex">
+             <div class="p-6 flex flex-col items-center border-b border-green-400">
+                <h3 class="font-semibold text-lg">Asesor</h3>
+            </div>
+            <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+                <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-white hover:bg-green-600 rounded-lg transition">Dashboard</a>
+                <a href="{{ route('verifikasi.index') }}" class="flex items-center gap-3 px-4 py-3 text-sm font-medium bg-white text-green-700 rounded-lg shadow-sm">Verifikasi Assessment</a>
+            </nav>
+        </aside>
 
-@section('content')
-<div class="container mt-5">
-    <div class="row mb-4">
-        <div class="col-md-12">
-            <a href="{{ route('verifikasi.index') }}" class="btn btn-secondary btn-sm">
-                <i class="fas fa-arrow-left"></i> Kembali
-            </a>
-            <h2 class="mt-3">{{ $title }}</h2>
-        </div>
-    </div>
+        <div class="flex-1 flex flex-col h-screen overflow-hidden relative">
+            <header class="h-16 bg-indigo-700 flex items-center justify-between px-6 shadow-md z-10 shrink-0">
+                <h1 class="text-white text-lg font-semibold tracking-wide">{{ $title }}</h1>
+            </header>
 
-    @if ($errors->any())
-        <div class="alert alert-danger">
-            <ul class="mb-0">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+            <main class="flex-1 overflow-y-auto bg-gray-100 p-4 md:p-8 relative">
+                <div class="relative z-10 max-w-6xl mx-auto bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+                    
+                    <div class="px-8 py-6 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-xl font-bold text-gray-800">Verifikasi Assessment: {{ $selfAssessment->asesi->nama }}</h2>
+                            <p class="text-sm text-gray-500 mt-1">Unit Kerja: {{ $program->unit_kerja }}</p>
+                        </div>
+                    </div>
 
-    <div class="row">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0">
-                        Verifikasi untuk: 
-                        <strong>{{ $selfAssessment->asesi->nama }}</strong>
-                    </h5>
-                </div>
-                <div class="card-body">
-                    <p>
-                        <strong>Program:</strong>
-                        {{ $program->standar }} - {{ $program->unit_kerja }}
-                    </p>
-                    <p>
-                        <strong>Jadwal Audit:</strong>
-                        {{ $selfAssessment->jadwalAudit->waktu_pelaksanaan->format('d M Y H:i') }}
-                    </p>
-                    <p>
-                        <strong>Status Assessment:</strong>
-                        <span class="badge badge-info">{{ ucfirst($selfAssessment->status) }}</span>
-                    </p>
-
-                    <hr>
-
-                    <h6 class="font-weight-bold mb-3">Penilaian Jawaban</h6>
-
-                    <form id="form-verifikasi" method="POST" action="{{ route('verifikasi.store', $selfAssessment) }}">
+                    <form action="{{ route('verifikasi.store', $selfAssessment->id) }}" method="POST" class="block">
                         @csrf
-
-                        @forelse ($verifikasiList as $item)
-                            <div class="form-group border-bottom pb-3 mb-3">
-                                <label class="font-weight-bold">
-                                    {{ $loop->iteration }}. {{ $item->jawabanAssessment->pertanyaanAudit->pertanyaan ?? 'N/A' }}
-                                </label>
-
-                                <div class="row mt-2">
-                                    <div class="col-md-3">
-                                        <p class="small text-muted">
-                                            <strong>Target:</strong>
-                                            {{ $item->target }}
-                                        </p>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <p class="small text-muted">
-                                            <strong>Realisasi:</strong>
-                                            {{ $item->realisasi }}
-                                        </p>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <p class="small text-muted">
-                                            <strong>Persentase:</strong>
-                                            {{ round(($item->realisasi / $item->target) * 100) }}%
-                                        </p>
-                                    </div>
+                        <div class="px-8 py-6 space-y-8">
+                            
+                            @foreach($selfAssessment->jawabanAssessments as $index => $jawaban)
+                            <div class="bg-gray-50 rounded-xl p-5 border border-gray-100 hover:border-indigo-100 transition duration-200">
+                                <div class="mb-4">
+                                    <h3 class="text-sm md:text-base font-medium text-gray-800">
+                                        {{ $index + 1 }}. {{ $jawaban->pertanyaanAudit->pertanyaan }}
+                                    </h3>
                                 </div>
 
-                                <div class="form-group">
-                                    <label class="small">Status Verifikasi</label>
-                                    <select 
-                                        name="verifikasi[{{ $loop->index }}][status]" 
-                                        class="form-control @error('verifikasi.'.$loop->index.'.status') is-invalid @enderror"
-                                        required
-                                    >
-                                        <option value="">-- Pilih Status --</option>
-                                        <option value="lulus">Lulus</option>
-                                        <option value="tidak_lulus">Tidak Lulus</option>
-                                    </select>
-                                    @error('verifikasi.'.$loop->index.'.status')
-                                        <span class="invalid-feedback">{{ $message }}</span>
-                                    @enderror
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+                                    <input type="hidden" name="verifikasi[{{ $index }}][jawaban_assessment_id]" value="{{ $jawaban->id }}">
+                                    
+                                    <div class="lg:col-span-2">
+                                        <label class="block text-xs text-gray-500 mb-1">Target</label>
+                                        <input type="text" value="{{ $jawaban->pertanyaanAudit->target }}" readonly class="w-full px-3 py-2 text-xs text-gray-600 bg-gray-100 border border-gray-300 rounded shadow-sm">
+                                    </div>
+
+                                    <div class="lg:col-span-2">
+                                        <label class="block text-xs text-gray-500 mb-1">Realisasi</label>
+                                        <input type="text" value="{{ $jawaban->realisasi }}" readonly class="w-full px-3 py-2 text-xs text-gray-600 bg-gray-100 border border-gray-300 rounded shadow-sm">
+                                    </div>
+
+                                    <div class="lg:col-span-2">
+                                        <label class="block text-xs text-gray-500 mb-1">Persentase</label>
+                                        <div class="relative">
+                                            <input type="text" value="{{ $jawaban->persentase }}" readonly class="w-full px-3 py-2 text-xs text-gray-600 bg-gray-100 border border-gray-300 rounded shadow-sm">
+                                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                                <span class="text-gray-400 text-xs">%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="lg:col-span-3">
+                                        <label class="block text-xs text-gray-500 mb-1">Verifikasi</label>
+                                        <select name="verifikasi[{{ $index }}][status]" class="w-full px-3 py-2 text-xs text-gray-600 bg-white border border-gray-300 rounded shadow-sm focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500">
+                                            <option value="lulus" {{ ($jawaban->verifikasiAudit->status ?? '') == 'lulus' ? 'selected' : '' }}>Lulus</option>
+                                            <option value="tidak_lulus" {{ ($jawaban->verifikasiAudit->status ?? '') == 'tidak_lulus' ? 'selected' : '' }}>Tidak Lulus</option>
+                                        </select>
+                                    </div>
+                                    
+                                     <div class="lg:col-span-3">
+                                        @if($jawaban->file_path)
+                                            <label class="block text-xs text-gray-500 mb-1">Dokumen</label>
+                                            <a href="{{ asset('storage/' . $jawaban->file_path) }}" target="_blank" class="flex items-center gap-2 text-xs text-indigo-600 hover:underline">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+                                                Lihat Bukti
+                                            </a>
+                                        @else
+                                            <span class="text-xs text-gray-400 block mt-6">Tidak ada dokumen</span>
+                                        @endif
+                                    </div>
+
                                 </div>
-
-                                <div class="form-group">
-                                    <label for="catatan_{{ $loop->index }}" class="small">Catatan Verifikasi</label>
-                                    <textarea 
-                                        id="catatan_{{ $loop->index }}"
-                                        name="verifikasi[{{ $loop->index }}][catatan]"
-                                        class="form-control"
-                                        rows="2"
-                                        placeholder="Catatan untuk jawaban ini (opsional)"
-                                    ></textarea>
-                                </div>
-
-                                <!-- Hidden fields -->
-                                <input type="hidden" name="verifikasi[{{ $loop->index }}][jawaban_assessment_id]" value="{{ $item->jawabanAssessment->id }}">
-                            </div>
-                        @empty
-                            <div class="alert alert-warning">
-                                <i class="fas fa-exclamation-triangle"></i>
-                                Tidak ada jawaban untuk diverifikasi.
-                            </div>
-                        @endforelse
-
-                        @if ($verifikasiList->isNotEmpty())
-                            <div class="row mt-4">
-                                <div class="col-md-12">
-                                    <button type="button" class="btn btn-success" id="btn-submit">
-                                        <i class="fas fa-check"></i> Simpan Verifikasi
-                                    </button>
-                                    <a href="{{ route('verifikasi.index') }}" class="btn btn-secondary">
-                                        <i class="fas fa-times"></i> Batal
-                                    </a>
+                                <div class="mt-2">
+                                     <label class="block text-xs text-gray-500 mb-1">Catatan (Opsional)</label>
+                                     <textarea name="verifikasi[{{ $index }}][catatan]" class="w-full px-3 py-2 text-xs border border-gray-300 rounded" rows="2">{{ $jawaban->verifikasiAudit->catatan ?? '' }}</textarea>
                                 </div>
                             </div>
-                        @endif
+                            @endforeach
+
+                        </div>
+
+                        <div class="px-8 py-6 bg-gray-50 border-t border-gray-200 flex items-center justify-end rounded-b-2xl">
+                            <button type="submit" class="flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white px-6 py-2.5 rounded-lg shadow-lg hover:shadow-green-500/30 transition">
+                                <span class="text-sm font-semibold">Simpan Verifikasi</span>
+                            </button>
+                        </div>
                     </form>
                 </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card">
-                <div class="card-header bg-info text-white">
-                    <h5 class="mb-0">Informasi</h5>
-                </div>
-                <div class="card-body">
-                    <p>
-                        <strong>Total Pertanyaan:</strong>
-                        {{ count($verifikasiList) }}
-                    </p>
-                    <p>
-                        <strong>Asesi:</strong>
-                        {{ $selfAssessment->asesi->nama }}
-                    </p>
-                    <p>
-                        <strong>Unit Kerja:</strong>
-                        {{ $selfAssessment->asesi->unit_kerja }}
-                    </p>
-
-                    <hr>
-
-                    <p class="small text-muted">
-                        <strong>Disubmit pada:</strong>
-                        {{ $selfAssessment->submitted_at->format('d M Y H:i') }}
-                    </p>
-                </div>
-            </div>
+            </main>
         </div>
     </div>
-</div>
-
-<script>
-document.getElementById('btn-submit')?.addEventListener('click', function() {
-    const form = document.getElementById('form-verifikasi');
-    const formData = new FormData(form);
-
-    fetch('{{ route('verifikasi.store', $selfAssessment) }}', {
-        method: 'POST',
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest',
-            'Accept': 'application/json'
-        },
-        body: formData
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            alert('✓ Verifikasi berhasil disimpan');
-            window.location.href = '{{ route('verifikasi.index') }}';
-        } else if (data.errors) {
-            let errorMsg = 'Validasi gagal:\n';
-            for (let field in data.errors) {
-                errorMsg += '- ' + data.errors[field][0] + '\n';
-            }
-            alert(errorMsg);
-        } else {
-            alert('✗ Gagal: ' + data.message);
-        }
-    })
-    .catch(error => alert('Error: ' + error.message));
-});
-</script>
-@endsection
+</body>
+</html>

@@ -37,7 +37,7 @@
             @foreach($jadwals as $index => $jadwal)
               <tr class="border-t hover:bg-gray-50">
                 <td class="px-4 py-3 text-sm">{{ ($jadwals->currentPage() - 1) * $jadwals->perPage() + $index + 1 }}</td>
-                <td class="px-4 py-3 text-sm font-medium">{{ $jadwal->programAudit->nama ?? '-' }}</td>
+                <td class="px-4 py-3 text-sm font-medium">{{ $jadwal->programAudit->nama_program ?? '-' }}</td>
                 <td class="px-4 py-3 text-sm">{{ $jadwal->programAudit->unit_kerja ?? '-' }}</td>
                 <td class="px-4 py-3 text-sm">{{ $jadwal->programAudit->tahun ?? '-' }}</td>
                 <td class="px-4 py-3 text-sm">{{ $jadwal->waktu_pelaksanaan ? $jadwal->waktu_pelaksanaan->format('d/m/Y H:i') : '-' }}</td>
@@ -87,6 +87,7 @@
 
 {{-- include popups --}}
 @include('asesor.jadwal.popup-jadwal')
+@include('asesor.jadwal.popup-ketua')
 @include('asesor.jadwal.anggota')
 
 <script>
@@ -116,8 +117,42 @@
   btnSubmit?.addEventListener('click', async (e) => {
     e.preventDefault();
     
-    const formData = new FormData(document.getElementById('formJadwal'));
+    const form = document.getElementById('formJadwal');
+    const formData = new FormData(form);
     const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+    // Convert form data to JSON
+    let anggotaIds = [];
+    const anggotaIdsStr = formData.get('anggota_ids');
+    if (anggotaIdsStr) {
+      try {
+        const parsed = JSON.parse(anggotaIdsStr);
+        anggotaIds = Array.isArray(parsed) ? parsed.map(id => parseInt(id)) : [];
+      } catch (e) {
+        anggotaIds = [];
+      }
+    }
+
+    const data = {
+      program_audit_id: parseInt(formData.get('program_audit_id')),
+      waktu_pelaksanaan: formData.get('waktu_pelaksanaan'),
+      ketua_id: parseInt(formData.get('ketua_id')),
+      anggota_ids: anggotaIds
+    };
+
+    // Validation
+    if (!data.program_audit_id) {
+      alert('Program Audit harus dipilih');
+      return;
+    }
+    if (!data.waktu_pelaksanaan) {
+      alert('Tanggal pelaksanaan harus diisi');
+      return;
+    }
+    if (!data.ketua_id) {
+      alert('Ketua Tim Asesor harus dipilih');
+      return;
+    }
 
     try {
       const response = await fetch('{{ route('jadwal-audit.store') }}', {
@@ -125,18 +160,20 @@
         headers: {
           'X-CSRF-TOKEN': csrfToken,
           'Accept': 'application/json',
+          'Content-Type': 'application/json',
         },
-        body: formData
+        body: JSON.stringify(data)
       });
 
-      const data = await response.json();
+      const result = await response.json();
       
-      if (data.success) {
+      if (result.success) {
         alert('Jadwal audit berhasil dibuat');
         closeModal();
         location.reload();
       } else {
-        alert('Gagal: ' + (data.message || 'Error tidak diketahui'));
+        const errorMsg = result.message || (result.errors ? Object.values(result.errors).flat().join(', ') : 'Error tidak diketahui');
+        alert('Gagal: ' + errorMsg);
       }
     } catch (error) {
       alert('Error: ' + error.message);
@@ -171,6 +208,288 @@
   // Secondary button for empty state
   document.getElementById('btnOpenJadwal2')?.addEventListener('click', () => {
     document.getElementById('btnOpenJadwal').click();
+  });
+
+  // ========== POPUP KETUA TIM ==========
+  const popupKetua = document.getElementById('popup-ketua');
+  const btnOpenKetua = document.getElementById('btnPilihKetua');
+  const btnCloseKetua = document.getElementById('btnCloseKetua');
+  const btnCancelKetua = document.getElementById('btnCancelKetua');
+  const btnSimpanKetua = document.getElementById('btnSimpanKetua');
+  const overlayKetua = document.querySelector('[data-popup-overlay-ketua]');
+  const ketuaList = document.getElementById('ketua-list');
+  const searchKetua = document.getElementById('search-ketua');
+  let selectedKetuaId = null;
+  let availableAsesorsKetua = [];
+
+  // Open popup ketua
+  btnOpenKetua?.addEventListener('click', () => {
+    const waktuPelaksanaan = document.querySelector('[name="waktu_pelaksanaan"]').value;
+    if (!waktuPelaksanaan) {
+      alert('Pilih tanggal pelaksanaan terlebih dahulu');
+      return;
+    }
+    loadAsesorsKetua(waktuPelaksanaan);
+    popupKetua.classList.remove('hidden');
+  });
+
+  // Close popup ketua
+  const closePopupKetua = () => {
+    popupKetua.classList.add('hidden');
+    selectedKetuaId = null;
+    btnSimpanKetua.disabled = true;
+    searchKetua.value = '';
+  };
+
+  btnCloseKetua?.addEventListener('click', closePopupKetua);
+  btnCancelKetua?.addEventListener('click', closePopupKetua);
+  overlayKetua?.addEventListener('click', closePopupKetua);
+
+  // Load asesors for ketua
+  async function loadAsesorsKetua(tanggal) {
+    const loading = document.getElementById('loading-ketua');
+    const error = document.getElementById('error-ketua');
+    const empty = document.getElementById('empty-ketua');
+    const errorMsg = document.getElementById('error-message-ketua');
+
+    loading.classList.remove('hidden');
+    error.classList.add('hidden');
+    empty.classList.add('hidden');
+    ketuaList.innerHTML = '';
+
+    try {
+      const tanggalOnly = tanggal.split('T')[0];
+      const response = await fetch(`/api/asesor/available?tanggal=${tanggalOnly}&type=ketua`, {
+        headers: {
+          'Accept': 'application/json',
+        }
+      });
+
+      const result = await response.json();
+      loading.classList.add('hidden');
+
+      if (result.success && result.data.length > 0) {
+        availableAsesorsKetua = result.data;
+        renderAsesorsKetua(result.data);
+      } else {
+        empty.classList.remove('hidden');
+        ketuaList.innerHTML = '<p class="text-gray-500 text-sm p-4 text-center">Tidak ada asesor tersedia</p>';
+      }
+    } catch (err) {
+      loading.classList.add('hidden');
+      error.classList.remove('hidden');
+      errorMsg.textContent = 'Gagal memuat data: ' + err.message;
+    }
+  }
+
+  // Render asesors list for ketua (radio buttons)
+  function renderAsesorsKetua(asesors) {
+    ketuaList.innerHTML = asesors.map(asesor => `
+      <label class="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer transition">
+        <input 
+          type="radio" 
+          name="ketua_radio" 
+          value="${asesor.id}" 
+          class="mr-3 text-indigo-600 focus:ring-indigo-500"
+          onchange="selectKetua(${asesor.id}, '${asesor.nama}')"
+        />
+        <div class="flex-1">
+          <p class="font-medium text-gray-900">${asesor.nama}</p>
+          <p class="text-sm text-gray-500">${asesor.npp || ''} ${asesor.unit_kerja ? '• ' + asesor.unit_kerja : ''}</p>
+        </div>
+      </label>
+    `).join('');
+  }
+
+  // Select ketua
+  window.selectKetua = function(id, nama) {
+    selectedKetuaId = id;
+    btnSimpanKetua.disabled = false;
+  };
+
+  // Save ketua
+  btnSimpanKetua?.addEventListener('click', () => {
+    if (!selectedKetuaId) {
+      alert('Pilih ketua tim terlebih dahulu');
+      return;
+    }
+
+    const selectedAsesor = availableAsesorsKetua.find(a => a.id == selectedKetuaId);
+    if (selectedAsesor) {
+      document.getElementById('ketua_id').value = selectedKetuaId;
+      document.getElementById('ketua_display').value = selectedAsesor.nama;
+      closePopupKetua();
+      
+      // Reset anggota jika ketua berubah
+      document.getElementById('anggota_ids').value = '';
+      document.getElementById('anggota_display').value = '';
+    }
+  });
+
+  // Search ketua
+  searchKetua?.addEventListener('input', (e) => {
+    const query = e.target.value.toLowerCase();
+    const filtered = availableAsesorsKetua.filter(a => 
+      a.nama.toLowerCase().includes(query) ||
+      (a.npp && a.npp.toLowerCase().includes(query)) ||
+      (a.unit_kerja && a.unit_kerja.toLowerCase().includes(query))
+    );
+    renderAsesorsKetua(filtered);
+  });
+
+  // ========== POPUP ANGGOTA TIM ==========
+  const popupAnggota = document.getElementById('popup-anggota');
+  const btnOpenAnggota = document.getElementById('btnTambah');
+  const btnCloseAnggota = document.getElementById('btnCloseAnggota');
+  const btnCancelAnggota = document.getElementById('btnCancelAnggota');
+  const btnSimpanAnggota = document.getElementById('btnSimpanAnggota');
+  const overlayAnggota = document.querySelector('[data-popup-overlay-anggota]');
+  const anggotaList = document.getElementById('anggota-list');
+  const searchAnggota = document.getElementById('search-anggota');
+  let selectedAnggotaIds = [];
+  let availableAsesorsAnggota = [];
+
+  // Open popup anggota
+  btnOpenAnggota?.addEventListener('click', () => {
+    const waktuPelaksanaan = document.querySelector('[name="waktu_pelaksanaan"]').value;
+    const ketuaId = document.getElementById('ketua_id').value;
+    
+    if (!waktuPelaksanaan) {
+      alert('Pilih tanggal pelaksanaan terlebih dahulu');
+      return;
+    }
+    if (!ketuaId) {
+      alert('Pilih ketua tim terlebih dahulu');
+      return;
+    }
+    
+    loadAsesorsAnggota(waktuPelaksanaan, ketuaId);
+    popupAnggota.classList.remove('hidden');
+  });
+
+  // Close popup anggota
+  const closePopupAnggota = () => {
+    popupAnggota.classList.add('hidden');
+    searchAnggota.value = '';
+  };
+
+  btnCloseAnggota?.addEventListener('click', closePopupAnggota);
+  btnCancelAnggota?.addEventListener('click', closePopupAnggota);
+  overlayAnggota?.addEventListener('click', closePopupAnggota);
+
+  // Load asesors for anggota
+  async function loadAsesorsAnggota(tanggal, ketuaId) {
+    const loading = document.getElementById('loading-anggota');
+    const error = document.getElementById('error-anggota');
+    const empty = document.getElementById('empty-anggota');
+    const errorMsg = document.getElementById('error-message-anggota');
+
+    loading.classList.remove('hidden');
+    error.classList.add('hidden');
+    empty.classList.add('hidden');
+    anggotaList.innerHTML = '';
+
+    try {
+      const tanggalOnly = tanggal.split('T')[0];
+      const response = await fetch(`/api/asesor/available?tanggal=${tanggalOnly}&type=anggota&except_user_id=${ketuaId}`, {
+        headers: {
+          'Accept': 'application/json',
+        }
+      });
+
+      const result = await response.json();
+      loading.classList.add('hidden');
+
+      if (result.success && result.data.length > 0) {
+        availableAsesorsAnggota = result.data;
+        // Restore selected anggota
+        const currentAnggotaIds = document.getElementById('anggota_ids').value 
+          ? JSON.parse(document.getElementById('anggota_ids').value) 
+          : [];
+        selectedAnggotaIds = currentAnggotaIds;
+        renderAsesorsAnggota(result.data);
+      } else {
+        empty.classList.remove('hidden');
+        anggotaList.innerHTML = '<p class="text-gray-500 text-sm p-4 text-center">Tidak ada asesor tersedia</p>';
+      }
+    } catch (err) {
+      loading.classList.add('hidden');
+      error.classList.remove('hidden');
+      errorMsg.textContent = 'Gagal memuat data: ' + err.message;
+    }
+  }
+
+  // Render asesors list for anggota (checkboxes)
+  function renderAsesorsAnggota(asesors) {
+    anggotaList.innerHTML = asesors.map(asesor => {
+      const isChecked = selectedAnggotaIds.includes(asesor.id.toString());
+      return `
+        <label class="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer transition ${isChecked ? 'bg-indigo-50 border-indigo-300' : ''}">
+          <input 
+            type="checkbox" 
+            value="${asesor.id}" 
+            class="mr-3 text-indigo-600 focus:ring-indigo-500"
+            ${isChecked ? 'checked' : ''}
+            onchange="toggleAnggota(${asesor.id})"
+          />
+          <div class="flex-1">
+            <p class="font-medium text-gray-900">${asesor.nama}</p>
+            <p class="text-sm text-gray-500">${asesor.npp || ''} ${asesor.unit_kerja ? '• ' + asesor.unit_kerja : ''}</p>
+          </div>
+        </label>
+      `;
+    }).join('');
+  }
+
+  // Toggle anggota
+  window.toggleAnggota = function(id) {
+    const idStr = id.toString();
+    const index = selectedAnggotaIds.indexOf(idStr);
+    if (index > -1) {
+      selectedAnggotaIds.splice(index, 1);
+    } else {
+      selectedAnggotaIds.push(idStr);
+    }
+    btnSimpanAnggota.disabled = selectedAnggotaIds.length === 0;
+  };
+
+  // Save anggota
+  btnSimpanAnggota?.addEventListener('click', () => {
+    if (selectedAnggotaIds.length === 0) {
+      alert('Pilih minimal satu anggota tim');
+      return;
+    }
+
+    document.getElementById('anggota_ids').value = JSON.stringify(selectedAnggotaIds);
+    
+    // Update display
+    const selectedNames = availableAsesorsAnggota
+      .filter(a => selectedAnggotaIds.includes(a.id.toString()))
+      .map(a => a.nama)
+      .join(', ');
+    document.getElementById('anggota_display').value = selectedNames || '(kosong)';
+    
+    closePopupAnggota();
+  });
+
+  // Search anggota
+  searchAnggota?.addEventListener('input', (e) => {
+    const query = e.target.value.toLowerCase();
+    const filtered = availableAsesorsAnggota.filter(a => 
+      a.nama.toLowerCase().includes(query) ||
+      (a.npp && a.npp.toLowerCase().includes(query)) ||
+      (a.unit_kerja && a.unit_kerja.toLowerCase().includes(query))
+    );
+    renderAsesorsAnggota(filtered);
+  });
+
+  // Auto-load asesors when waktu_pelaksanaan changes
+  document.querySelector('[name="waktu_pelaksanaan"]')?.addEventListener('change', (e) => {
+    // Reset ketua and anggota when date changes
+    document.getElementById('ketua_id').value = '';
+    document.getElementById('ketua_display').value = '';
+    document.getElementById('anggota_ids').value = '';
+    document.getElementById('anggota_display').value = '';
   });
 </script>
 @endsection

@@ -27,10 +27,7 @@ class SelfAssessmentController extends Controller
             ->latest()
             ->get();
 
-        return view('asesi.self-assessment.index', [
-            'selfAssessments' => $selfAssessments,
-            'title' => 'Self Assessment'
-        ]);
+        return redirect()->route('dashboard');
     }
 
     /**
@@ -93,22 +90,34 @@ class SelfAssessmentController extends Controller
             $validated = $request->validate([
                 'jawaban' => 'required|array',
                 'jawaban.*.pertanyaan_id' => 'required|exists:pertanyaan_audit,id',
-                'jawaban.*.realisasi' => 'required|integer|min:0|max:100',
-                'jawaban.*.catatan' => 'nullable|string|max:500'
+                'jawaban.*.realisasi' => 'nullable|integer|min:0|max:100',
+                'jawaban.*.file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
             ]);
 
             // Simpan/update jawaban
-            foreach ($validated['jawaban'] as $item) {
-                JawabanAssessment::updateOrCreate(
-                    [
-                        'self_assessment_id' => $selfAssessment->id,
-                        'pertanyaan_audit_id' => $item['pertanyaan_id']
-                    ],
-                    [
-                        'realisasi' => $item['realisasi'],
-                        'catatan' => $item['catatan'] ?? null
-                    ]
-                );
+            foreach ($validated['jawaban'] as $index => $item) {
+                $dataToUpdate = [];
+                
+                if (isset($item['realisasi']) && !is_null($item['realisasi'])) {
+                    $dataToUpdate['realisasi'] = $item['realisasi'];
+                }
+
+                // Handle file upload
+                if ($request->hasFile("jawaban.$index.file")) {
+                    $file = $request->file("jawaban.$index.file");
+                    $path = $file->store('assessment_files', 'public');
+                    $dataToUpdate['file_path'] = $path;
+                }
+
+                if (!empty($dataToUpdate)) {
+                    JawabanAssessment::updateOrCreate(
+                        [
+                            'self_assessment_id' => $selfAssessment->id,
+                            'pertanyaan_audit_id' => $item['pertanyaan_id']
+                        ],
+                        $dataToUpdate
+                    );
+                }
             }
 
             return response()->json([

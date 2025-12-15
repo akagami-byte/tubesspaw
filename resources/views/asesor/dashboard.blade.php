@@ -96,7 +96,7 @@
                     @forelse(\App\Models\JadwalAudit::where('created_by', Auth::id())->latest()->take(4)->get() as $jadwal)
                         <div class="border-b border-indigo-400 pb-2">
                             <p class="text-xs text-gray-700 font-medium">{{ $jadwal->programAudit->nama }}</p>
-                            <p class="text-xs text-gray-600">{{ $jadwal->mulai->format('d M Y') }}</p>
+                            <p class="text-xs text-gray-600">{{ $jadwal->waktu_pelaksanaan->format('d M Y') }}</p>
                             <span class="inline-block text-xs px-2 py-1 mt-1 rounded 
                                 @if($jadwal->status === 'draft') bg-yellow-100 text-yellow-800
                                 @elseif($jadwal->status === 'aktif') bg-green-100 text-green-800

@@ -15,7 +15,7 @@ class JawabanAssessment extends Model
         'self_assessment_id',
         'pertanyaan_audit_id',
         'realisasi',
-        'catatan'
+        'file_path'
     ];
 
     protected $casts = [

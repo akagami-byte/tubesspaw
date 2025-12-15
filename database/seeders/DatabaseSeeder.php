@@ -35,6 +35,33 @@ class DatabaseSeeder extends Seeder
             'unit_kerja' => 'IT',
             'role' => 'Asesor'
         ]);
+        // Asesor 3
+        User::create([
+            'nama' => 'Asesor Audit 3',
+            'username' => 'asesor3',
+            'password' => bcrypt('password123'),
+            'npp' => '003',
+            'unit_kerja' => 'IT',
+            'role' => 'Asesor'
+        ]);
+        // Asesor 4
+        User::create([
+            'nama' => 'Asesor Audit 4',
+            'username' => 'asesor4',
+            'password' => bcrypt('password123'),
+            'npp' => '004',
+            'unit_kerja' => 'IT',
+            'role' => 'Asesor'
+        ]);
+        // Asesor 5
+        User::create([
+            'nama' => 'Asesor Audit 5',
+            'username' => 'asesor5',
+            'password' => bcrypt('password123'),
+            'npp' => '005',
+            'unit_kerja' => 'IT',
+            'role' => 'Asesor'
+        ]);
 
         // Asesi 1
         User::create([

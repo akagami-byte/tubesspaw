@@ -16,9 +16,7 @@ return new class extends Migration
             $table->foreignId('self_assessment_id')->constrained('self_assessment')->onDelete('cascade');
             $table->foreignId('pertanyaan_audit_id')->constrained('pertanyaan_audit')->onDelete('cascade');
             $table->integer('realisasi');
-            $table->text('catatan')->nullable();
             $table->timestamps();
-            
             $table->unique(['self_assessment_id', 'pertanyaan_audit_id']);
             $table->index('pertanyaan_audit_id');
         });

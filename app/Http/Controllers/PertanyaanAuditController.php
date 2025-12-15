@@ -12,12 +12,24 @@ class PertanyaanAuditController extends Controller
     /**
      * Tampilkan daftar pertanyaan untuk program audit tertentu
      */
-    public function index(ProgramAudit $program)
+    public function index(Request $request, ProgramAudit $program)
     {
-        // Verifikasi bahwa user adalah pembuat program atau admin
-        $this->authorize('view', $program);
+        $this->ensureAuthorizedProgram($program);
 
         $pertanyaan = $program->pertanyaanAudits()->latest()->get();
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'data' => $pertanyaan->map(fn ($p) => [
+                    'id' => $p->id,
+                    'pertanyaan' => $p->pertanyaan,
+                    'target' => $p->target,
+                    'status' => $p->status,
+                    'catatan' => $p->catatan,
+                ])
+            ]);
+        }
 
         return view('asesor.pertanyaan.index', [
             'program' => $program,
@@ -31,7 +43,7 @@ class PertanyaanAuditController extends Controller
      */
     public function create(ProgramAudit $program)
     {
-        $this->authorize('create', [PertanyaanAudit::class, $program]);
+        $this->ensureAuthorizedProgram($program);
 
         return view('asesor.pertanyaan.create', [
             'program' => $program,
@@ -44,7 +56,7 @@ class PertanyaanAuditController extends Controller
      */
     public function store(Request $request, ProgramAudit $program): JsonResponse
     {
-        $this->authorize('create', [PertanyaanAudit::class, $program]);
+        $this->ensureAuthorizedProgram($program);
 
         try {
             $validated = $request->validate([
@@ -89,7 +101,7 @@ class PertanyaanAuditController extends Controller
      */
     public function show(ProgramAudit $program, PertanyaanAudit $pertanyaan)
     {
-        $this->authorize('view', $pertanyaan);
+        $this->ensureAuthorizedProgram($program);
 
         $pertanyaan->load(['jawabanAssessments.selfAssessment', 'verifikasiAudits']);
 
@@ -104,7 +116,7 @@ class PertanyaanAuditController extends Controller
      */
     public function edit(ProgramAudit $program, PertanyaanAudit $pertanyaan)
     {
-        $this->authorize('update', $pertanyaan);
+        $this->ensureAuthorizedProgram($program);
 
         return view('asesor.pertanyaan.edit', [
             'program' => $program,
@@ -118,7 +130,7 @@ class PertanyaanAuditController extends Controller
      */
     public function update(Request $request, ProgramAudit $program, PertanyaanAudit $pertanyaan): JsonResponse
     {
-        $this->authorize('update', $pertanyaan);
+        $this->ensureAuthorizedProgram($program);
 
         try {
             $validated = $request->validate([
@@ -153,7 +165,7 @@ class PertanyaanAuditController extends Controller
      */
     public function destroy(ProgramAudit $program, PertanyaanAudit $pertanyaan): JsonResponse
     {
-        $this->authorize('delete', $pertanyaan);
+        $this->ensureAuthorizedProgram($program);
 
         try {
             // Cek apakah ada jawaban yang sudah diisi
@@ -175,6 +187,15 @@ class PertanyaanAuditController extends Controller
                 'success' => false,
                 'message' => 'Gagal menghapus pertanyaan: ' . $e->getMessage()
             ], 500);
+        }
+    }
+    
+    protected function ensureAuthorizedProgram(ProgramAudit $program): void
+    {
+        $user = auth()->user();
+        $allowed = $user && ($user->role === 'Admin' || $program->created_by === $user->id);
+        if (! $allowed) {
+            abort(403, 'Akses ditolak');
         }
     }
 }

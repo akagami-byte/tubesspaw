@@ -76,4 +76,20 @@ class JadwalAuditController extends Controller
             'message' => 'Jadwal audit berhasil dihapus'
         ]);
     }
+
+    public function indexAsesi()
+    {
+        $user = auth()->user();
+        
+        $jadwal = JadwalAudit::with(['programAudit', 'asesors'])
+            ->whereHas('programAudit', function($q) use ($user) {
+                if ($user->unit_kerja) {
+                    $q->where('unit_kerja', $user->unit_kerja);
+                }
+            })
+            ->latest()
+            ->get();
+
+        return view('asesi.jadwalasesi', compact('jadwal'));
+    }
 }

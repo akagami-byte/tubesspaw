@@ -1,4 +1,42 @@
-<div class="w-[1280px] h-[832px] relative bg-white overflow-hidden">
+@extends('layouts.asesor')
+@section('content')
+<div class="max-w-7xl mx-auto w-full">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-semibold text-gray-900">Daftar Pertanyaan</h1>
+      <div class="mt-2 text-sm text-gray-700 space-y-1">
+        <div>Nama Program : {{ $program->nama_program }}</div>
+        <div>Unit Kerja : {{ $program->unit_kerja }}</div>
+      </div>
+    </div>
+    <button id="btnOpenPertanyaanModal" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">Tambah</button>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow p-6">
+    <input type="hidden" id="pertanyaanProgramId" value="{{ $program->id }}">
+    <div class="flex justify-end mb-4">
+      <input id="searchInputPertanyaan" type="text" placeholder="Search" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+    </div>
+    <div class="overflow-hidden border rounded-lg">
+      <table class="w-full">
+        <thead class="bg-green-100">
+          <tr>
+            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-800">Pertanyaan</th>
+            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-800 w-24">Target</th>
+            <th class="px-4 py-3 text-left text-sm font-semibold text-gray-800 w-32">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="pertanyaanTableBody" class="divide-y divide-gray-200"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="mt-6 flex justify-end">
+    <button type="button" onclick="publishProgram()" class="px-6 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600">Simpan</button>
+  </div>
+</div>
+
+<div class="hidden w-[1280px] h-[832px] relative bg-white overflow-hidden">
     <div class="w-[945px] h-[670px] left-[310px] top-[132px] absolute bg-white rounded-2xl shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] shadow-[inset_0px_4px_4px_0px_rgba(0,0,0,0.25)]"></div>
     <div class="w-[945px] h-[670px] left-[310px] top-[132px] absolute bg-white rounded-2xl shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] shadow-[inset_0px_4px_4px_0px_rgba(0,0,0,0.25)]"></div>
     <img class="w-[692.18px] h-[470px] left-[446px] top-[254px] absolute" src="https://placehold.co/692x470" />
@@ -55,8 +93,7 @@
         <div class="w-4 h-[1.62px] left-[4.88px] top-[12.19px] absolute bg-black"></div>
         <div class="w-2 h-4 left-[4.06px] top-[4.87px] absolute bg-black"></div>
     </div>
-    <div class="w-36 h-9 left-[1071px] top-[226px] absolute bg-indigo-500 rounded-md shadow-[0px_4px_15.199999809265137px_0px_rgba(0,0,0,0.18)] border-[0.70px] border-indigo-700"></div>
-    <div class="left-[1124px] top-[233px] absolute justify-start text-white text-sm font-semibold font-['Poppins']">Tambah</div>
+    <button id="btnOpenPertanyaanModal" class="w-36 h-9 left-[1071px] top-[226px] absolute bg-indigo-500 rounded-md shadow-[0px_4px_15.199999809265137px_0px_rgba(0,0,0,0.18)] border-[0.70px] border-indigo-700 text-white text-sm font-semibold">Tambah</button>
     <div class="w-3.5 h-3.5 left-[1082px] top-[236px] absolute outline outline-1 outline-offset-[-0.50px] outline-white"></div>
     <div class="w-96 h-[832px] left-[-128px] top-[95px] absolute bg-green-500 overflow-hidden">
         <div class="w-64 h-8 left-[142px] top-[213px] absolute bg-zinc-300/50 rounded-[10px]"></div>
@@ -168,36 +205,320 @@
         <div class="w-6 h-6 left-[830px] top-[329.37px] absolute justify-start text-white text-sm font-medium font-['Poppins']">Edit</div>
         <div class="w-2.5 h-3 left-[806.09px] top-[333.67px] absolute outline outline-1 outline-offset-[-0.50px] outline-white"></div>
         <div class="w-[800px] left-[26px] top-[93px] absolute inline-flex flex-col justify-start items-start gap-9">
-            <div class="self-stretch h-5 inline-flex justify-start items-center gap-11">
-                {{-- bagian pertanyaan itu diketik langsung di Kolom --}}
-                <div class="w-[593px] h-4 justify-center text-black text-sm font-light font-['Poppins']">Apakah unit kerja memiliki dokumen kebijakan keamanan informasi yang masih berlaku?</div>
-                {{-- bagian Target juga diketik langsung di Kolom --}}
-                <div class="w-20 h-4 text-center justify-center text-black text-sm font-light font-['Poppins']">Ya</div>
-            </div>
-            <div class="self-stretch h-5 inline-flex justify-start items-center gap-11">
-                {{-- bagian pertanyaan itu diketik langsung di Kolom --}}
-                <div class="w-[593px] h-4 justify-center text-black text-sm font-light font-['Poppins']">Apakah seluruh pegawai telah memahami dan menandatangani pernyataan kepatuhan kebijakan keamanan informasi?</div>
-                {{-- bagian Target juga diketik langsung di Kolom --}}
-                <div class="w-20 h-4 text-center justify-center text-black text-sm font-light font-['Poppins']">Ya</div>
-            </div>
-            <div class="w-[704px] inline-flex justify-start items-start gap-24">
-                {{-- bagian pertanyaan itu diketik langsung di Kolom --}}
-                <div class="justify-center text-black text-sm font-light font-['Poppins']">Apakah terdapat proses review berkala terhadap kebijakan keamanan informasi?</div>
-                {{-- bagian Target juga diketik langsung di Kolom --}}
-                <div class="justify-center text-black text-sm font-light font-['Poppins']">Ya</div>
-            </div>
-            <div class="inline-flex justify-start items-center gap-16">
-                {{-- bagian pertanyaan itu diketik langsung di Kolom --}}
-                <div class="w-[601px] h-4 justify-center text-black text-sm font-light font-['Poppins']">Apakah terdapat pencatatan dan pelaporan insiden keamanan informasi selama periode asesmen?</div>
-                {{-- bagian Target juga diketik langsung di Kolom --}}
-                <div class="justify-center text-black text-sm font-light font-['Poppins']">Ya</div>
-            </div>
-            <div class="inline-flex justify-start items-center gap-20">
-                {{-- bagian pertanyaan itu diketik langsung di Kolom --}}
-                <div class="w-[593px] h-4 justify-center text-black text-sm font-light font-['Poppins']">Apakah unit kerja memiliki mekanisme untuk memastikan kerahasiaan, integritas, dan ketersediaan informasi?</div>
-                {{-- bagian Target juga diketik langsung di Kolom --}}
-                <div class="justify-center text-black text-sm font-light font-['Poppins']">Ya</div>
-            </div>
+            <div id="dynamicPertanyaanList" class="w-full space-y-4"></div>
         </div>
     </div>
 </div>
+
+<div id="modalPertanyaan" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+  <div class="bg-white rounded-lg shadow-xl w-full max-w-3xl mx-4 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-blue-600 to-blue-700 text-white sticky top-0">
+      <h2 id="pertanyaanModalTitle" class="text-xl font-bold">Tambah Pertanyaan</h2>
+      <button type="button" onclick="closePertanyaanModal()" class="text-white hover:bg-white/20 p-2 rounded-lg transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="p-6 space-y-6">
+      <form id="formPertanyaan" class="space-y-4">
+        @csrf
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Pertanyaan</label>
+          <textarea id="pertanyaanInput" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none" rows="3" required></textarea>
+          <p class="text-xs text-red-500 mt-1 hidden" id="errorPertanyaanText"></p>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Target</label>
+            <input type="number" id="targetInput" min="1" max="100" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required />
+            <p class="text-xs text-red-500 mt-1 hidden" id="errorTarget"></p>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Status</label>
+            <select id="statusInput" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+              <option value="aktif">Aktif</option>
+              <option value="nonaktif">Nonaktif</option>
+            </select>
+            <p class="text-xs text-red-500 mt-1 hidden" id="errorStatusPertanyaan"></p>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Catatan</label>
+          <textarea id="catatanInput" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none"></textarea>
+          <p class="text-xs text-red-500 mt-1 hidden" id="errorCatatan"></p>
+        </div>
+        <div class="flex gap-3 justify-end pt-4 border-t border-gray-200">
+          <button type="button" onclick="closePertanyaanModal()" class="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 font-semibold transition">Batal</button>
+          <button type="submit" class="px-6 py-2 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white rounded-lg hover:from-indigo-600 hover:to-indigo-700 font-semibold transition">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="modalEditPertanyaan" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+  <div class="bg-white rounded-lg shadow-xl w-full max-w-3xl mx-4 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-green-600 to-green-700 text-white sticky top-0">
+      <h2 class="text-xl font-bold">Edit Pertanyaan</h2>
+      <button type="button" onclick="closeEditPertanyaanModal()" class="text-white hover:bg-white/20 p-2 rounded-lg transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="p-6 space-y-6">
+      <form id="formEditPertanyaan" class="space-y-4">
+        @csrf
+        <input type="hidden" id="editPertanyaanId" />
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Pertanyaan</label>
+          <textarea id="editPertanyaanInput" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none" rows="3" required></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Target</label>
+            <input type="number" id="editTargetInput" min="1" max="100" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Status</label>
+            <select id="editStatusInput" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+              <option value="aktif">Aktif</option>
+              <option value="nonaktif">Nonaktif</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Catatan</label>
+          <textarea id="editCatatanInput" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none"></textarea>
+        </div>
+        <div class="flex gap-3 justify-end pt-4 border-t border-gray-200">
+          <button type="button" onclick="closeEditPertanyaanModal()" class="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 font-semibold transition">Batal</button>
+          <button type="submit" class="px-6 py-2 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white rounded-lg hover:from-indigo-600 hover:to-indigo-700 font-semibold transition">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+ </div>
+
+<script>
+  const btnOpenPertanyaanModal = document.getElementById('btnOpenPertanyaanModal');
+  const pertanyaanModal = document.getElementById('modalPertanyaan');
+  const formPertanyaan = document.getElementById('formPertanyaan');
+  const dynamicPertanyaanList = document.getElementById('dynamicPertanyaanList');
+  const programIdInputEl = document.getElementById('pertanyaanProgramId');
+  const programId = programIdInputEl ? programIdInputEl.value : '';
+  const tableBody = document.getElementById('pertanyaanTableBody');
+  const searchInput = document.getElementById('searchInputPertanyaan');
+  const baseIndexUrl = '{{ route("pertanyaan-audit.index", $program->id) }}';
+  const storeUrl = '{{ route("pertanyaan-audit.store", $program->id) }}';
+  const currentProgram = @json($program);
+  const updateProgramUrl = '{{ route("program-audit.update", $program->id) }}';
+
+  function publishProgram() {
+    if (!confirm('Apakah Anda yakin ingin menyimpan dan mengaktifkan program ini?')) return;
+
+    const payload = {
+        nama_program: currentProgram.nama_program,
+        unit_kerja: currentProgram.unit_kerja,
+        tahun: currentProgram.tahun,
+        deskripsi: currentProgram.deskripsi,
+        status: 'aktif'
+    };
+
+    fetch(updateProgramUrl, {
+        method: 'PUT',
+        headers: {
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content'),
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            alert('Program berhasil diaktifkan');
+            window.location.href = '{{ route("program-audit.index") }}';
+        } else {
+            alert('Gagal mengaktifkan program: ' + (data.message || 'Error'));
+        }
+    })
+    .catch(err => alert('Error: ' + err.message));
+  }
+
+  function closePertanyaanModal() {
+    pertanyaanModal.classList.add('hidden');
+    formPertanyaan.reset();
+    document.querySelectorAll('#errorPertanyaanText,#errorTarget,#errorStatusPertanyaan,#errorCatatan').forEach(el => el.classList.add('hidden'));
+  }
+
+  function renderPertanyaan(items) {
+    if (tableBody) {
+      tableBody.innerHTML = '';
+      items.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="px-4 py-3 text-gray-800">${item.pertanyaan}</td>
+          <td class="px-4 py-3 text-gray-700">${item.target ?? ''}</td>
+          <td class="px-4 py-3">
+            <button type="button" data-id="${item.id}" class="btnEditPertanyaan inline-flex items-center gap-1 px-3 py-2 bg-teal-500 text-white rounded hover:bg-teal-600 text-sm font-medium">
+              Edit
+            </button>
+          </td>
+        `;
+        tableBody.appendChild(tr);
+      });
+      tableBody.querySelectorAll('.btnEditPertanyaan').forEach(btn => {
+        btn.addEventListener('click', () => openEditPertanyaanModal(btn.getAttribute('data-id')));
+      });
+    } else if (dynamicPertanyaanList) {
+      dynamicPertanyaanList.innerHTML = '';
+      items.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'w-full flex items-center justify-between';
+        row.innerHTML = `
+          <div class="w-[593px] text-black text-sm">${item.pertanyaan}</div>
+          <div class="w-20 text-center text-black text-sm">${item.target}</div>
+        `;
+        dynamicPertanyaanList.appendChild(row);
+      });
+    }
+  }
+
+  function loadPertanyaan() {
+    if (!programId) return;
+    fetch(baseIndexUrl, {
+      headers: { 'Accept': 'application/json' }
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success && Array.isArray(data.data)) {
+        renderPertanyaan(data.data);
+      }
+    });
+  }
+
+  btnOpenPertanyaanModal?.addEventListener('click', () => {
+    pertanyaanModal.classList.remove('hidden');
+  });
+
+  formPertanyaan?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    document.querySelectorAll('#errorPertanyaanText,#errorTarget,#errorStatusPertanyaan,#errorCatatan').forEach(el => el.classList.add('hidden'));
+    const payload = {
+      pertanyaan: document.getElementById('pertanyaanInput').value,
+      target: parseInt(document.getElementById('targetInput').value, 10),
+      catatan: document.getElementById('catatanInput').value,
+      status: document.getElementById('statusInput').value
+    };
+    fetch(storeUrl, {
+      method: 'POST',
+      headers: {
+        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content'),
+        'Accept': 'application/json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        loadPertanyaan();
+        closePertanyaanModal();
+        alert('Pertanyaan berhasil ditambahkan');
+      } else if (data.errors) {
+        Object.entries(data.errors).forEach(([field, messages]) => {
+          const map = {
+            pertanyaan: 'errorPertanyaanText',
+            target: 'errorTarget',
+            status: 'errorStatusPertanyaan',
+            catatan: 'errorCatatan'
+          };
+          const elId = map[field];
+          if (elId) {
+            const el = document.getElementById(elId);
+            el.textContent = messages[0];
+            el.classList.remove('hidden');
+          }
+        });
+      } else {
+        alert(data.message || 'Terjadi kesalahan');
+      }
+    })
+    .catch(err => alert('Error: ' + err.message));
+  });
+
+  document.addEventListener('DOMContentLoaded', loadPertanyaan);
+
+  searchInput?.addEventListener('input', (e) => {
+    const q = e.target.value.toLowerCase();
+    if (!tableBody) return;
+    Array.from(tableBody.querySelectorAll('tr')).forEach(tr => {
+      const text = tr.textContent.toLowerCase();
+      tr.style.display = text.includes(q) ? '' : 'none';
+    });
+  });
+
+  const basePertanyaanUrl = '{{ url("/program-audit/{$program->id}/pertanyaan") }}';
+  const modalEditPertanyaan = document.getElementById('modalEditPertanyaan');
+  const formEditPertanyaan = document.getElementById('formEditPertanyaan');
+  const editPertanyaanIdInput = document.getElementById('editPertanyaanId');
+  const editPertanyaanInput = document.getElementById('editPertanyaanInput');
+  const editTargetInput = document.getElementById('editTargetInput');
+  const editStatusInput = document.getElementById('editStatusInput');
+  const editCatatanInput = document.getElementById('editCatatanInput');
+
+  function openEditPertanyaanModal(id) {
+    editPertanyaanIdInput.value = id;
+    fetch(`${basePertanyaanUrl}/${id}`, { headers: { 'Accept': 'application/json' } })
+      .then(r => r.json())
+      .then(data => {
+        if (data.success) {
+          const p = data.data;
+          editPertanyaanInput.value = p.pertanyaan || '';
+          editTargetInput.value = p.target || '';
+          editStatusInput.value = p.status || 'aktif';
+          editCatatanInput.value = p.catatan || '';
+          modalEditPertanyaan.classList.remove('hidden');
+        }
+      });
+  }
+
+  function closeEditPertanyaanModal() {
+    modalEditPertanyaan.classList.add('hidden');
+    formEditPertanyaan.reset();
+  }
+
+  formEditPertanyaan?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const id = editPertanyaanIdInput.value;
+    const payload = {
+      pertanyaan: editPertanyaanInput.value,
+      target: parseInt(editTargetInput.value, 10),
+      status: editStatusInput.value,
+      catatan: editCatatanInput.value
+    };
+    fetch(`${basePertanyaanUrl}/${id}`, {
+      method: 'PUT',
+      headers: {
+        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content'),
+        'Accept': 'application/json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        closeEditPertanyaanModal();
+        loadPertanyaan();
+        alert('Pertanyaan berhasil diperbarui');
+      } else {
+        alert(data.message || 'Terjadi kesalahan');
+      }
+    })
+    .catch(err => alert('Error: ' + err.message));
+  });
+</script>
+@endsection

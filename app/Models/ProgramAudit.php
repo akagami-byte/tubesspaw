@@ -13,7 +13,7 @@ class ProgramAudit extends Model
 
     protected $fillable = [
         'created_by',
-        'standar',
+        'nama_program',
         'unit_kerja',
         'tahun',
         'deskripsi',
