@@ -1,0 +1,31 @@
+UNIT KERJA 1 — Kantor Wilayah Madiun
+Nama Program — Tata Kelola Keamanan Informasi
+1.	Apakah unit kerja memiliki dokumen kebijakan keamanan informasi yang masih berlaku?
+2.	Apakah seluruh pegawai telah memahami dan menandatangani pernyataan kepatuhan kebijakan keamanan informasi?
+3.	Apakah terdapat proses review berkala terhadap kebijakan keamanan informasi?
+4.	Apakah terdapat pencatatan dan pelaporan insiden keamanan informasi selama periode asesmen?
+5.	Apakah unit kerja memiliki mekanisme untuk memastikan kerahasiaan, integritas, dan ketersediaan informasi?
+
+Nama Program — Pengelolaan Aset Informasi
+1.	Apakah inventaris aset informasi (hardware/software) telah diperbarui dalam 1 tahun terakhir?
+2.	Apakah setiap aset informasi telah memiliki penanggung jawab (asset owner)?
+3.	Apakah data sensitif telah diklasifikasikan sesuai tingkat kemanan (mis. rahasia, internal, publik)?
+4.	Apakah prosedur pemindahan, penggunaan, dan pemusnahan media penyimpanan telah diterapkan?
+5.	Apakah aset kritikal mendapatkan perlindungan tambahan (misal backup, enkripsi)?
+
+UNIT KERJA 2 — Kantor Cabang Bandung
+Nama Program — Pengelolaan Layanan TI
+1.	Apakah SLA (Service Level Agreement) layanan TI sudah ditetapkan dan disosialisasikan kepada seluruh pegawai?
+2.	Apakah terdapat pencatatan dan penanganan insiden layanan TI secara teratur?
+3.	Apakah pengguna puas dengan kualitas layanan TI menurut survei internal?
+4.	Apakah layanan TI penting memiliki rencana pemulihan layanan jika terjadi gangguan?
+5.	Apakah proses peningkatan layanan TI dilakukan berdasarkan evaluasi berkala?
+
+
+Unit Kerja 3 – Kantor Wilayah Karanganyar
+Nama Program — Awareness & Pelatihan Keamanan Informasi
+Apakah seluruh pegawai telah mengikuti pelatihan keamanan informasi dalam 1 tahun terakhir?
+1.	Apakah tersedia materi edukasi mengenai phishing, password management, dan kerahasiaan data?
+2.	Apakah terdapat simulasi atau uji coba keamanan (misal simulasi email phishing)?
+3.	Apakah pegawai memahami kewajiban dalam menjaga kerahasiaan data peserta BPJS?
+4.	Apakah pegawai dapat melaporkan potensi insiden keamanan melalui mekanisme yang jelas?
