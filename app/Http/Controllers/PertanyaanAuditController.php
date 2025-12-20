@@ -61,15 +61,12 @@ class PertanyaanAuditController extends Controller
         try {
             $validated = $request->validate([
                 'pertanyaan' => 'required|string|max:1000',
-                'target' => 'required|integer|min:1|max:100',
+                'target' => 'required|string|max:255',
                 'catatan' => 'nullable|string|max:500',
                 'status' => 'nullable|in:aktif,nonaktif'
             ], [
                 'pertanyaan.required' => 'Pertanyaan harus diisi',
                 'target.required' => 'Target harus diisi',
-                'target.integer' => 'Target harus berupa angka',
-                'target.min' => 'Target minimal 1',
-                'target.max' => 'Target maksimal 100'
             ]);
 
             $validated['program_audit_id'] = $program->id;
@@ -135,7 +132,7 @@ class PertanyaanAuditController extends Controller
         try {
             $validated = $request->validate([
                 'pertanyaan' => 'required|string|max:1000',
-                'target' => 'required|integer|min:1|max:100',
+                'target' => 'required|string|max:255',
                 'catatan' => 'nullable|string|max:500',
                 'status' => 'nullable|in:aktif,nonaktif'
             ]);

@@ -19,9 +19,9 @@ return new class extends Migration
             $table->foreignId('program_audit_id')->constrained('program_audit')->onDelete('cascade');
             $table->foreignId('jawaban_assessment_id')->constrained('jawaban_assessment')->onDelete('cascade');
             $table->foreignId('verified_by')->nullable()->constrained('users')->onDelete('set null');
-            $table->integer('target');
-            $table->integer('realisasi');
-            $table->integer('persentase')->storedAs('ROUND((realisasi / target) * 100)');
+            $table->text('target');
+            $table->text('realisasi');
+            // Persentase removed
             $table->enum('status', ['belum_verifikasi', 'lulus', 'tidak_lulus'])->default('belum_verifikasi');
             $table->text('catatan')->nullable();
             $table->timestamp('verified_at')->nullable();

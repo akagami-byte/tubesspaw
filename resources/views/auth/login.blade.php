@@ -56,14 +56,7 @@
                         class="w-full h-12 px-4 border border-zinc-400 rounded-[5px] focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
                 </div>
 
-                <div class="flex items-center justify-between text-sm">
-                    <label class="inline-flex items-center gap-2 text-indigo-950/80">
-                        <input type="checkbox" id="remember" name="remember"
-                            class="rounded border-zinc-400 text-indigo-700 focus:ring-indigo-600">
-                        Ingat saya
-                    </label>
-                    <a href="#" class="text-indigo-900/60 font-medium hover:text-indigo-800">Lupa Kata Sandi?</a>
-                </div>
+
 
                 <button type="submit"
                     class="w-full h-11 bg-indigo-900/80 text-white rounded-[6px] font-semibold hover:bg-indigo-900 transition-colors">
@@ -71,14 +64,7 @@
                 </button>
             </form>
 
-            <div class="mt-6 text-center">
-                <p class="text-sm text-gray-600">
-                    Belum punya akun?
-                    <a href="{{ route('register') }}" class="text-indigo-700 font-semibold hover:underline">
-                        Daftar di sini
-                    </a>
-                </p>
-            </div>
+
         </div>
     </div>
 </body>

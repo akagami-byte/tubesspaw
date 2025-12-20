@@ -16,9 +16,8 @@ return new class extends Migration
             $table->string('judul');
             $table->string('unit_kerja');
             $table->string('area')->nullable();
-            $table->integer('target');
-            $table->integer('realisasi');
-            $table->integer('persentase'); //terhitung otomatis
+            $table->text('target');
+            $table->text('realisasi');
             $table->string('status')->default('belum'); // belum | lulus | tidak
             $table->timestamps();
         });

@@ -13,7 +13,25 @@ class ProgramAuditController extends Controller
      */
     public function index()
     {
-        $programs = ProgramAudit::where('created_by', auth()->id())->get();
+        $programs = ProgramAudit::where('created_by', auth()->id())
+            ->with(['jadwalAudits.selfAssessments'])
+            ->get();
+
+        foreach ($programs as $program) {
+            if ($program->status === 'aktif') {
+                $allAssessments = $program->jadwalAudits->flatMap->selfAssessments;
+                
+                if ($allAssessments->count() > 0) {
+                    $allVerified = $allAssessments->every(fn($a) => $a->status === 'verified');
+                    
+                    if ($allVerified) {
+                        $program->update(['status' => 'selesai']);
+                        $program->status = 'selesai';
+                    }
+                }
+            }
+        }
+
         return view('asesor.programaudit.programaudit', compact('programs'));
     }
 
@@ -37,10 +55,12 @@ class ProgramAuditController extends Controller
                 'unit_kerja' => 'required|string',
                 'tahun' => 'required|integer|min:2020|max:2099',
                 'deskripsi' => 'nullable|string',
-                'status' => 'required|in:draft,aktif,selesai'
+                // 'status' => 'required|in:draft,aktif,selesai' // Removed status from validation
             ]);
 
             $validated['created_by'] = auth()->id();
+            $validated['status'] = 'draft'; // Force draft
+
             $program = ProgramAudit::create($validated);
 
             return response()->json([
@@ -115,6 +135,47 @@ class ProgramAuditController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Gagal memperbarui program audit: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Aktifkan Program Audit
+     */
+    public function activate(ProgramAudit $program): JsonResponse
+    {
+        try {
+            // Validasi ownership
+            if ($program->created_by !== auth()->id()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unauthorized'
+                ], 403);
+            }
+
+            // Validasi minimal 1 pertanyaan aktif
+            $activeQuestionsCount = $program->pertanyaanAudits()->where('status', 'aktif')->count();
+            
+            if ($activeQuestionsCount == 0) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal mengaktifkan: Program harus memiliki minimal 1 pertanyaan audit aktif.'
+                ], 422);
+            }
+
+            // Update status
+            $program->update(['status' => 'aktif']);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Program audit berhasil diaktifkan',
+                'data' => $program
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mengaktifkan program: ' . $e->getMessage()
             ], 500);
         }
     }

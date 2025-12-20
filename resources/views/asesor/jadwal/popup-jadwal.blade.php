@@ -23,9 +23,9 @@
           <select name="program_audit_id" class="mt-1 w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-indigo-600" required>
             <option value="">Pilih Program Audit</option>
             @if(isset($programAudits))
-              @foreach($programAudits as $program)
-                <option value="{{ $program->id }}">{{ $program->nama }} - {{ $program->unit_kerja }} ({{ $program->tahun }})</option>
-              @endforeach
+            @foreach($programAudits as $program)
+                <option value="{{ $program->id }}">{{ $program->nama_program }} - {{ $program->unit_kerja }} ({{ $program->tahun }})</option>
+            @endforeach
             @endif
           </select>
         </div>
@@ -38,31 +38,28 @@
 
         <!-- Ketua Tim Asesor -->
         <div>
-          <label class="block text-sm font-medium text-gray-700">Ketua Tim Asesor <span class="text-red-500">*</span></label>
+          <label class="block text-sm font-medium text-gray-700">Ketua Tim Asesor</label>
           <div class="mt-1 flex gap-2">
-            <input name="ketua_id" type="hidden" id="ketua_id" value="" />
-            <input type="text" id="ketua_display" class="flex-1 px-3 py-2 border rounded-md bg-gray-50" placeholder="(kosong)" readonly />
+            <input name="ketua_id" type="hidden" value="" />
+            <input type="text" class="flex-1 px-3 py-2 border rounded-md bg-gray-50" placeholder="(kosong)" readonly />
             <button id="btnPilihKetua" type="button" class="inline-flex items-center gap-2 bg-indigo-600 text-white px-3 py-2 rounded-md hover:bg-indigo-700">
               Pilih
             </button>
           </div>
-          <p class="text-xs text-gray-500 mt-1">Pilih tanggal pelaksanaan terlebih dahulu</p>
         </div>
 
         <!-- Tim Asesor -->
         <div>
           <label class="block text-sm font-medium text-gray-700">Tim Asesor (Anggota)</label>
           <div class="mt-1 flex gap-2">
-            <input name="anggota_ids" type="hidden" id="anggota_ids" value="" />
-            <input type="text" id="anggota_display" class="flex-1 px-3 py-2 border rounded-md bg-gray-50" placeholder="(kosong)" readonly />
+            <input name="anggota_ids" type="hidden" value="" />
+            <input id="tim-aset-search" type="text" class="flex-1 px-3 py-2 border rounded-md bg-gray-50" placeholder="(kosong)" readonly />
             <button id="btnTambah" type="button" class="inline-flex items-center gap-2 bg-indigo-600 text-white px-3 py-2 rounded-md hover:bg-indigo-700">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-              </svg>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
               Tambah
             </button>
           </div>
-          <p class="text-xs text-gray-500 mt-1">Klik "Tambah" untuk pilih anggota tim. Pilih ketua tim terlebih dahulu.</p>
+          <p class="text-xs text-gray-500 mt-1">Klik "Tambah" untuk pilih anggota tim.</p>
         </div>
 
       </div>

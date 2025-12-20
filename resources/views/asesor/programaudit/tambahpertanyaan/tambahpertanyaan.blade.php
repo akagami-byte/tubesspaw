@@ -1,6 +1,6 @@
 @extends('layouts.asesor')
 @section('content')
-<div class="max-w-7xl mx-auto w-full">
+<div class="w-full max-w-7xl -ml-2">
   <div class="flex items-center justify-between mb-6">
     <div>
       <h1 class="text-2xl font-semibold text-gray-900">Daftar Pertanyaan</h1>
@@ -9,7 +9,9 @@
         <div>Unit Kerja : {{ $program->unit_kerja }}</div>
       </div>
     </div>
+    @if($program->status !== 'aktif' && $program->status !== 'selesai')
     <button id="btnOpenPertanyaanModal" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">Tambah</button>
+    @endif
   </div>
 
   <div class="bg-white rounded-2xl shadow p-6">
@@ -23,7 +25,9 @@
           <tr>
             <th class="px-4 py-3 text-left text-sm font-semibold text-gray-800">Pertanyaan</th>
             <th class="px-4 py-3 text-left text-sm font-semibold text-gray-800 w-24">Target</th>
+            @if($program->status !== 'aktif' && $program->status !== 'selesai')
             <th class="px-4 py-3 text-left text-sm font-semibold text-gray-800 w-32">Aksi</th>
+            @endif
           </tr>
         </thead>
         <tbody id="pertanyaanTableBody" class="divide-y divide-gray-200"></tbody>
@@ -31,8 +35,11 @@
     </div>
   </div>
 
-  <div class="mt-6 flex justify-end">
-    <button type="button" onclick="publishProgram()" class="px-6 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600">Simpan</button>
+  <div class="mt-6 flex justify-end gap-3">
+    <a href="{{ route('program-audit.index') }}" class="px-6 py-3 bg-gray-500 text-white rounded-lg hover:bg-gray-600">Kembali</a>
+    @if($program->status !== 'aktif' && $program->status !== 'selesai')
+      <button type="button" onclick="publishProgram()" class="px-6 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600">Simpan</button>
+    @endif
   </div>
 </div>
 
@@ -231,7 +238,7 @@
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-semibold text-gray-700 mb-2">Target</label>
-            <input type="number" id="targetInput" min="1" max="100" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required />
+            <input type="text" id="targetInput" placeholder="Contoh: 100% / Ada" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required />
             <p class="text-xs text-red-500 mt-1 hidden" id="errorTarget"></p>
           </div>
           <div>
@@ -278,7 +285,7 @@
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-semibold text-gray-700 mb-2">Target</label>
-            <input type="number" id="editTargetInput" min="1" max="100" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required />
+            <input type="text" id="editTargetInput" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent" required />
           </div>
           <div>
             <label class="block text-sm font-semibold text-gray-700 mb-2">Status</label>
@@ -361,11 +368,12 @@
         tr.innerHTML = `
           <td class="px-4 py-3 text-gray-800">${item.pertanyaan}</td>
           <td class="px-4 py-3 text-gray-700">${item.target ?? ''}</td>
+          ${currentProgram.status !== 'aktif' && currentProgram.status !== 'selesai' ? `
           <td class="px-4 py-3">
             <button type="button" data-id="${item.id}" class="btnEditPertanyaan inline-flex items-center gap-1 px-3 py-2 bg-teal-500 text-white rounded hover:bg-teal-600 text-sm font-medium">
               Edit
             </button>
-          </td>
+          </td>` : ''}
         `;
         tableBody.appendChild(tr);
       });
@@ -408,7 +416,7 @@
     document.querySelectorAll('#errorPertanyaanText,#errorTarget,#errorStatusPertanyaan,#errorCatatan').forEach(el => el.classList.add('hidden'));
     const payload = {
       pertanyaan: document.getElementById('pertanyaanInput').value,
-      target: parseInt(document.getElementById('targetInput').value, 10),
+      target: document.getElementById('targetInput').value,
       catatan: document.getElementById('catatanInput').value,
       status: document.getElementById('statusInput').value
     };
@@ -495,7 +503,7 @@
     const id = editPertanyaanIdInput.value;
     const payload = {
       pertanyaan: editPertanyaanInput.value,
-      target: parseInt(editTargetInput.value, 10),
+      target: editTargetInput.value,
       status: editStatusInput.value,
       catatan: editCatatanInput.value
     };

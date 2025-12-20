@@ -20,7 +20,7 @@ class PertanyaanAudit extends Model
     ];
 
     protected $casts = [
-        'target' => 'integer',
+        'target' => 'string',
         'status' => 'string'
     ];
 

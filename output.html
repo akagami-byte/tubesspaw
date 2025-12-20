@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login - Laravel</title>
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
+    <link rel="preload" as="style" href="http://localhost:8000/build/assets/app-DepHdXm4.css" /><link rel="modulepreload" as="script" href="http://localhost:8000/build/assets/app-CAiCLEjY.js" /><link rel="stylesheet" href="http://localhost:8000/build/assets/app-DepHdXm4.css" /><script type="module" src="http://localhost:8000/build/assets/app-CAiCLEjY.js"></script></head>
+<body class="min-h-screen bg-white text-[#1b1b18] flex items-center justify-center relative overflow-hidden">
+    <div class="absolute inset-0 pointer-events-none">
+        <div class="w-[580px] h-24 bg-indigo-700/70 rounded-[50px] rotate-[-47deg] absolute -left-12 top-20"></div>
+        <div class="w-[580px] h-24 bg-green-500/70 rounded-[50px] rotate-[-47deg] absolute -left-6 top-56"></div>
+        <div class="w-[580px] h-24 bg-indigo-700/40 rounded-[50px] rotate-[132deg] absolute right-6 bottom-12"></div>
+        <div class="w-[580px] h-24 bg-green-500/40 rounded-[50px] rotate-[132deg] absolute right-12 bottom-40"></div>
+    </div>
+
+    <div class="w-full max-w-md relative z-10">
+        <div class="bg-white shadow-[0_4px_24px_rgba(0,0,0,0.15)] rounded-[20px] px-10 py-8">
+            <div class="flex flex-col items-center mb-6">
+                <div class="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center text-gray-500 text-xl font-semibold">
+                    Logo
+                </div>
+                <h1 class="mt-4 text-2xl font-semibold text-indigo-950">Masuk</h1>
+            </div>
+
+            
+            
+            <form method="POST" action="http://localhost:8000/login" class="space-y-4">
+                <input type="hidden" name="_token" value="DBQLlG8GXtb3lY2uYllvEYbWzRkVtvqmGMc9asGW" autocomplete="off">
+                <div>
+                    <label for="npp" class="block text-sm font-medium mb-1 text-indigo-950">Nomor NPP</label>
+                    <input type="text" id="npp" name="npp" value="" required autofocus
+                        class="w-full h-12 px-4 border border-zinc-400 rounded-[5px] focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+                </div>
+
+                <div>
+                    <label for="password" class="block text-sm font-medium mb-1 text-indigo-950">Password</label>
+                    <input type="password" id="password" name="password" required
+                        class="w-full h-12 px-4 border border-zinc-400 rounded-[5px] focus:ring-2 focus:ring-indigo-600 focus:border-transparent">
+                </div>
+
+
+
+                <button type="submit"
+                    class="w-full h-11 bg-indigo-900/80 text-white rounded-[6px] font-semibold hover:bg-indigo-900 transition-colors">
+                    Selanjutnya
+                </button>
+            </form>
+
+
+        </div>
+    </div>
+</body>
+</html>

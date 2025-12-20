@@ -1,190 +1,259 @@
-@extends('layouts.app')
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Asesor - BPJS Kesehatan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'poppins': ['Poppins', 'sans-serif'],
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'bpjs-green': '#22c55e',
+                        'bpjs-dark': '#15803d',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 font-poppins text-gray-800 antialiased">
 
-@section('content')
-<div class="min-h-screen bg-gray-50">
-    <!-- Header -->
-    <div class="bg-green-500 text-white py-6 px-8">
-        <div class="flex items-center justify-between">
-            <div>
-                <h1 class="text-3xl font-semibold">Dashboard Asesor</h1>
-                <p class="text-green-50 text-sm mt-1">Selamat datang, {{ Auth::user()->name }}</p>
-            </div>
-        </div>
-    </div>
-
-    <div class="p-8">
-        <!-- Dashboard Title -->
-        <div class="mb-8">
-            <h2 class="text-2xl font-semibold text-gray-800">Dashboard</h2>
-            <div class="w-full h-px bg-gray-300 mt-4"></div>
-        </div>
-
-        <!-- Statistics Cards -->
-        <div class="grid grid-cols-3 gap-6 mb-8">
-            <!-- Total Audit Card -->
-            <div class="bg-green-100 border-2 border-green-500 rounded-lg p-6 shadow-md">
-                <p class="text-green-900 text-base font-normal">Total Audit</p>
-                <p class="text-green-900 text-3xl font-semibold mt-2">
-                    {{ \App\Models\JadwalAudit::where('created_by', Auth::id())->count() }}
-                </p>
-            </div>
-
-            <!-- Conformity Card -->
-            <div class="bg-green-100 border-2 border-green-500 rounded-lg p-6 shadow-md">
-                <p class="text-green-900 text-base font-normal">Conformity (C)</p>
-                <p class="text-green-900 text-3xl font-semibold mt-2">
-                    {{ \App\Models\VerifikasiAudit::whereHas('jawabanAssessment.selfAssessment.jadwalAudit', function($q) {
-                        $q->where('created_by', Auth::id());
-                    })->where('status', 'Lulus')->count() }}
-                </p>
-            </div>
-
-            <!-- Non Conformity Card -->
-            <div class="bg-green-100 border-2 border-green-500 rounded-lg p-6 shadow-md">
-                <p class="text-green-900 text-base font-normal">Non Conformity (NC)</p>
-                <p class="text-green-900 text-3xl font-semibold mt-2">
-                    {{ \App\Models\VerifikasiAudit::whereHas('jawabanAssessment.selfAssessment.jadwalAudit', function($q) {
-                        $q->where('created_by', Auth::id());
-                    })->where('status', 'Tidak Lulus')->count() }}
-                </p>
-            </div>
-        </div>
-
-        <!-- Main Content Grid -->
-        <div class="grid grid-cols-3 gap-6">
-            <!-- Left: Distribution Chart Section -->
-            <div class="col-span-1 bg-white rounded-lg border-2 border-green-200 p-6 shadow-md">
-                <h3 class="text-sm font-semibold text-gray-800 mb-4">Distribusi Hasil Audit</h3>
-                <div class="flex justify-center items-center">
-                    <div class="relative w-32 h-32">
-                        <!-- Pie Chart Placeholder -->
-                        <svg class="w-full h-full" viewBox="0 0 100 100">
-                            <circle cx="50" cy="50" r="45" fill="none" stroke="#22c55e" stroke-width="15" stroke-dasharray="78.5 314" stroke-dashoffset="0"/>
-                            <circle cx="50" cy="50" r="45" fill="none" stroke="#4f46e5" stroke-width="15" stroke-dasharray="47.1 314" stroke-dashoffset="-78.5"/>
-                            <circle cx="50" cy="50" r="45" fill="none" stroke="#14b8a6" stroke-width="15" stroke-dasharray="94.2 314" stroke-dashoffset="-125.6"/>
-                            <circle cx="50" cy="50" r="45" fill="none" stroke="#f59e0b" stroke-width="15" stroke-dasharray="94.2 314" stroke-dashoffset="-219.8"/>
-                        </svg>
-                        <div class="absolute inset-0 flex items-center justify-center">
-                            <span class="text-lg font-bold text-gray-700">50%</span>
-                        </div>
-                    </div>
+    <div class="flex h-screen w-full overflow-hidden">
+        
+        {{-- SIDEBAR --}}
+        <aside class="w-64 flex-shrink-0 bg-green-500 flex flex-col transition-all duration-300 z-50 shadow-xl">
+             {{-- Header Profil --}}
+            <div class="p-6 flex flex-col items-center border-b border-green-400/30">
+                <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-3 text-green-600 shadow-md">
+                    <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path></svg>
                 </div>
-                <div class="mt-6 space-y-2 text-sm">
-                    <div class="flex items-center gap-2">
-                        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
-                        <span class="text-gray-700">Conformity</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <div class="w-3 h-3 bg-indigo-600 rounded-full"></div>
-                        <span class="text-gray-700">Non Conformity</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <div class="w-3 h-3 bg-teal-500 rounded-full"></div>
-                        <span class="text-gray-700">Opportunity for improvement</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <div class="w-3 h-3 bg-amber-500 rounded-full"></div>
-                        <span class="text-gray-700">Pending</span>
-                    </div>
-                </div>
+                <span class="font-semibold text-lg text-white">Asesor</span>
             </div>
-
-            <!-- Middle: Audit Terkini Section -->
-            <div class="col-span-1 bg-white rounded-lg border-2 border-green-200 p-6 shadow-md">
-                <h3 class="text-sm font-semibold text-gray-800 mb-4">Audit Terkini</h3>
-                <div class="space-y-3">
-                    @forelse(\App\Models\JadwalAudit::where('created_by', Auth::id())->latest()->take(4)->get() as $jadwal)
-                        <div class="border-b border-indigo-400 pb-2">
-                            <p class="text-xs text-gray-700 font-medium">{{ $jadwal->programAudit->nama }}</p>
-                            <p class="text-xs text-gray-600">{{ $jadwal->waktu_pelaksanaan->format('d M Y') }}</p>
-                            <span class="inline-block text-xs px-2 py-1 mt-1 rounded 
-                                @if($jadwal->status === 'draft') bg-yellow-100 text-yellow-800
-                                @elseif($jadwal->status === 'aktif') bg-green-100 text-green-800
-                                @else bg-gray-100 text-gray-800 @endif">
-                                {{ ucfirst($jadwal->status) }}
-                            </span>
-                        </div>
-                    @empty
-                        <p class="text-gray-500 text-sm">Tidak ada jadwal audit</p>
-                    @endforelse
-                </div>
-                <a href="{{ route('jadwal-audit.index') }}" class="text-xs text-gray-400 mt-4 block hover:text-gray-600">
-                    show more
+    
+            {{-- Navigasi --}}
+            <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+                <a href="{{ route('dashboard') }}" class="flex items-center px-4 py-3 bg-green-600/50 shadow-sm border border-green-400/20 rounded-lg text-sm font-medium text-white transition">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                    Dashboard
                 </a>
+    
+                <a href="{{ route('program-audit.index') }}" class="flex items-center px-4 py-3 hover:bg-green-600 rounded-lg text-sm font-medium text-white transition">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Program Audit
+                </a>
+    
+                <a href="{{ route('jadwal-audit.index') }}" class="flex items-center px-4 py-3 hover:bg-green-600 rounded-lg text-sm font-medium text-white transition">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                    Jadwal Audit
+                </a>
+    
+                <a href="{{ route('verifikasi.index') }}" class="flex items-center px-4 py-3 hover:bg-green-600 rounded-lg text-sm font-medium text-white transition">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Verifikasi Self Assessment
+                </a>
+            </nav>
+    
+            <div class="p-4 border-t border-green-400/30">
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="w-full flex items-center px-4 py-3 hover:bg-green-600 rounded-lg text-sm font-medium text-white transition text-left">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                        Keluar
+                    </button>
+                </form>
             </div>
+        </aside>
 
-            <!-- Right: Notifikasi Section -->
-            <div class="col-span-1 bg-yellow-100 border border-lime-800/50 rounded-lg p-6">
-                <h3 class="text-sm font-medium text-gray-800 mb-4">Notifikasi</h3>
-                <div class="space-y-3">
-                    <div class="bg-white rounded p-3">
-                        <p class="text-xs text-gray-700">Audit KC Medan sukses</p>
+        <main class="flex-1 flex flex-col h-screen overflow-hidden bg-gray-100">
+            <header class="bg-white shadow-sm h-16 flex items-center justify-between px-8 py-2 z-10">
+                <h1 class="text-xl font-semibold text-gray-800">Dashboard</h1>
+                
+
+            </header>
+
+            <div class="flex-1 overflow-y-auto p-8">
+                
+                {{-- STATS CARDS --}}
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-green-500 flex flex-col justify-center h-28 relative overflow-hidden">
+                        <div class="absolute right-0 top-0 h-full w-1 bg-green-500"></div>
+                        <span class="text-2xl font-bold text-green-900">{{ $totalAudit }}</span>
+                        <span class="text-green-900 font-normal mt-1">Total Audit</span>
                     </div>
-                    <div class="bg-white rounded p-3">
-                        <p class="text-xs text-gray-700">Audit KC Bandung tertunda</p>
+
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-indigo-800 flex flex-col justify-center h-28 relative overflow-hidden">
+                        <div class="absolute right-0 top-0 h-full w-1 bg-indigo-800"></div>
+                        <span class="text-2xl font-bold text-indigo-900">{{ $lulusCount }}</span>
+                        <span class="text-indigo-900 font-normal mt-1">Lulus</span>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-6 shadow-sm border border-red-500 flex flex-col justify-center h-28 relative overflow-hidden">
+                        <div class="absolute right-0 top-0 h-full w-1 bg-red-500"></div>
+                        <span class="text-2xl font-bold text-pink-900">{{ $tidakLulusCount }}</span>
+                        <span class="text-pink-900 font-normal mt-1">Tidak Lulus</span>
                     </div>
                 </div>
-            </div>
-        </div>
 
-        <!-- Bottom Section: Trend Chart -->
-        <div class="mt-8 bg-white rounded-lg border-2 border-green-200 p-6 shadow-md">
-            <h3 class="text-sm font-medium text-gray-800 mb-6">Tren audit dari waktu ke waktu</h3>
-            
-            <!-- Chart Container -->
-            <div class="overflow-x-auto">
-                <svg class="w-full h-64" viewBox="0 0 800 200">
-                    <!-- Y Axis -->
-                    <line x1="50" y1="20" x2="50" y2="180" stroke="#999" stroke-width="1"/>
-                    <!-- X Axis -->
-                    <line x1="50" y1="180" x2="750" y2="180" stroke="#999" stroke-width="1"/>
+                <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 mb-8">
                     
-                    <!-- Y Axis Labels -->
-                    <text x="35" y="185" font-size="10" fill="#999">0</text>
-                    <text x="35" y="125" font-size="10" fill="#999">5</text>
-                    <text x="35" y="65" font-size="10" fill="#999">10</text>
-                    <text x="35" y="25" font-size="10" fill="#999">15</text>
-                    
-                    <!-- Grid Lines -->
-                    <line x1="50" y1="180" x2="750" y2="180" stroke="#ddd" stroke-width="1"/>
-                    <line x1="50" y1="120" x2="750" y2="120" stroke="#ddd" stroke-width="1"/>
-                    <line x1="50" y1="60" x2="750" y2="60" stroke="#ddd" stroke-width="1"/>
-                    
-                    <!-- Sample Data Line (Bar Chart) -->
-                    <rect x="70" y="100" width="30" height="80" fill="#6366f1" opacity="0.6"/>
-                    <rect x="120" y="80" width="30" height="100" fill="#6366f1" opacity="0.6"/>
-                    <rect x="170" y="120" width="30" height="60" fill="#6366f1" opacity="0.6"/>
-                    <rect x="220" y="90" width="30" height="90" fill="#6366f1" opacity="0.6"/>
-                    <rect x="270" y="110" width="30" height="70" fill="#6366f1" opacity="0.6"/>
-                    <rect x="320" y="70" width="30" height="110" fill="#6366f1" opacity="0.6"/>
-                    <rect x="370" y="140" width="30" height="40" fill="#6366f1" opacity="0.6"/>
-                    
-                    <!-- X Axis Labels -->
-                    <text x="75" y="200" font-size="10" fill="#999" text-anchor="middle">ags</text>
-                    <text x="125" y="200" font-size="10" fill="#999" text-anchor="middle">sep</text>
-                    <text x="175" y="200" font-size="10" fill="#999" text-anchor="middle">okt</text>
-                    <text x="225" y="200" font-size="10" fill="#999" text-anchor="middle">nov</text>
-                    <text x="275" y="200" font-size="10" fill="#999" text-anchor="middle">des</text>
-                    <text x="325" y="200" font-size="10" fill="#999" text-anchor="middle">jan</text>
-                </svg>
-            </div>
-        </div>
+                    {{-- DONUT CHART --}}
+                    <div class="bg-white rounded-xl shadow-sm border border-green-200 p-6 flex flex-col">
+                        <h3 class="text-sm font-semibold text-gray-800 mb-6">Distribusi Hasil Audit</h3>
+                        <div class="flex justify-center items-center h-48">
+                            <canvas id="distributionChart"></canvas>
+                        </div>
+                    </div>
 
-        <!-- Quick Actions -->
-        <div class="mt-8 grid grid-cols-4 gap-4">
-            <a href="{{ route('program-audit.index') }}" class="bg-green-500 hover:bg-green-600 text-white font-medium py-3 px-4 rounded-lg text-center transition">
-                + Buat Program
-            </a>
-            <a href="{{ route('jadwal-audit.create') }}" class="bg-blue-500 hover:bg-blue-600 text-white font-medium py-3 px-4 rounded-lg text-center transition">
-                + Buat Jadwal
-            </a>
-            <a href="{{ route('verifikasi.index') }}" class="bg-purple-500 hover:bg-purple-600 text-white font-medium py-3 px-4 rounded-lg text-center transition">
-                Verifikasi
-            </a>
-            <a href="{{ route('program-audit.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white font-medium py-3 px-4 rounded-lg text-center transition">
-                Lihat Semua
-            </a>
-        </div>
+                    {{-- VERIFICATION TABLE --}}
+                    <div class="bg-white rounded-xl shadow-sm border border-green-200 p-6 xl:col-span-2">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-sm font-medium text-gray-800">Hasil Verifikasi Terkini</h3>
+                            <a href="{{ route('verifikasi.index') }}" class="text-[10px] text-gray-400 hover:text-green-600">show more</a>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-indigo-400 text-white text-xs">
+                                        <th class="py-2 px-3 font-medium rounded-l-md">Unit Kerja</th>
+                                        <th class="py-2 px-3 font-medium">Tahun/Periode</th>
+                                        <th class="py-2 px-3 font-medium rounded-r-md">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-xs text-gray-700">
+                                    @forelse($recentVerifications as $audit)
+                                        <tr class="border-b border-gray-100 last:border-0 hover:bg-gray-50">
+                                            <td class="py-3 px-3">{{ $audit->programAudit->unit_kerja ?? '-' }}</td>
+                                            <td class="py-3 px-3">{{ $audit->programAudit->tahun ?? '-' }}</td>
+                                            <td class="py-3 px-3">
+                                                <span class="{{ $audit->status === 'lulus' ? 'text-indigo-700' : ($audit->status === 'tidak_lulus' ? 'text-red-600' : 'text-gray-600') }} font-medium">
+                                                    {{ $audit->status_label }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="3" class="py-3 px-3 text-center text-gray-500">Belum ada data verifikasi.</td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    
+                    {{-- LINE CHART --}}
+                    <div class="bg-white rounded-xl shadow-sm border border-green-200 p-6 lg:col-span-2">
+                        <h3 class="text-sm font-medium text-gray-800 mb-4">Tren audit (Pertanyaan dibuat)</h3>
+                        <div class="relative h-64 w-full">
+                             <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+
+                    {{-- NOTIFICATIONS --}}
+                    <div class="bg-yellow-100 rounded-xl shadow-sm border border-yellow-200/50 p-6 relative">
+                        <div class="flex items-center mb-4">
+                            <div class="w-8 h-8 rounded-full bg-white/50 flex items-center justify-center mr-3 border border-yellow-300">
+                                <svg class="w-4 h-4 text-yellow-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                            </div>
+                            <h3 class="text-sm font-medium text-gray-900">Notifikasi</h3>
+                        </div>
+                        <ul class="space-y-3">
+                            <li class="flex items-start text-xs font-light text-gray-800">
+                                <span class="mr-2">•</span> Audit KC Bandung perlu verifikasi.
+                            </li>
+                            <li class="flex items-start text-xs font-light text-gray-800">
+                                <span class="mr-2">•</span> Reminder: Jadwal Audit baru dibuat.
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </main>
     </div>
-</div>
-@endsection
+
+    {{-- CHART JS INTEGRATION --}}
+    <script>
+        // Data passed from Controller
+        const distributionData = @json($chartData);
+        const trendData = @json($trenChart);
+
+        // Donut Chart - Distribusi Hasil
+        const ctxDist = document.getElementById('distributionChart').getContext('2d');
+        new Chart(ctxDist, {
+            type: 'doughnut',
+            data: {
+                labels: distributionData.labels,
+                datasets: [{
+                    data: distributionData.data,
+                    backgroundColor: [
+                        '#4f46e5', // Lulus (Indigo)
+                        '#ef4444', // Tidak Lulus (Red)
+                        '#e5e7eb'  // Belum Verifikasi (Gray)
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            usePointStyle: true,
+                            font: { size: 10 }
+                        }
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+
+        // Line Chart - Tren Audit
+        const ctxTrend = document.getElementById('trendChart').getContext('2d');
+        new Chart(ctxTrend, {
+            type: 'line',
+            data: {
+                labels: trendData.labels,
+                datasets: [{
+                    label: 'Pertanyaan Dibuat',
+                    data: trendData.data,
+                    borderColor: '#22c55e', // Green
+                    backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1 }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

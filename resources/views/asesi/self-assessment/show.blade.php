@@ -38,7 +38,7 @@
                 <div class="bg-green-600/50">
                     <a href="#" class="flex items-center px-6 py-3 bg-green-700/50 border-l-4 border-white font-medium">
                         <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
-                        Pengisian Self Assessment
+                        Self Assessment
                     </a>
                 </div>
             </nav>
@@ -124,12 +124,10 @@
                                             <div class="space-y-1">
                                                 <label class="text-xs text-gray-500 font-light">Realisasi (Target: {{ $item->target }})</label>
                                                 <input 
-                                                    type="number" 
+                                                    type="text" 
                                                     name="jawaban[{{ $index }}][realisasi]"
                                                     value="{{ $jawaban[$item->id]->realisasi ?? '' }}"
-                                                    placeholder="0-100" 
-                                                    min="0"
-                                                    max="100"
+                                                    placeholder="Isi realisasi..." 
                                                     class="w-full px-3 py-2 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition"
                                                     {{ $isSubmitted ? 'disabled' : '' }}
                                                 >

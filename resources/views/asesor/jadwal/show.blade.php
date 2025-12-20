@@ -35,9 +35,11 @@
             <p class="text-sm text-gray-500">Status</p>
             <p class="text-base font-medium">
               <span class="px-3 py-1 rounded text-sm
-                @if($jadwal->status === 'aktif') bg-green-100 text-green-800
+                @if($jadwal->status === 'scheduled') bg-blue-100 text-blue-800
+                @elseif($jadwal->status === 'completed') bg-green-100 text-green-800
                 @elseif($jadwal->status === 'draft') bg-yellow-100 text-yellow-800
-                @else bg-red-100 text-red-800 @endif">
+                @elseif($jadwal->status === 'cancelled') bg-red-100 text-red-800
+                @else bg-gray-100 text-gray-800 @endif">
                 {{ ucfirst($jadwal->status) }}
               </span>
             </p>
@@ -158,10 +160,11 @@
                     <p class="text-sm text-gray-500">
                       Status:
                       <span class="px-2 py-0.5 rounded text-xs
-                        @if($assessment->status === 'belum_dimulai') bg-gray-100 text-gray-800
-                        @elseif($assessment->status === 'dalam_pengerjaan') bg-yellow-100 text-yellow-800
-                        @else bg-green-100 text-green-800 @endif">
-                        {{ ucfirst(str_replace('_', ' ', $assessment->status)) }}
+                        @if($assessment->status === 'draft') bg-gray-100 text-gray-800
+                        @elseif($assessment->status === 'submitted') bg-yellow-100 text-yellow-800
+                        @elseif($assessment->status === 'verified') bg-green-100 text-green-800
+                        @else bg-gray-100 text-gray-800 @endif">
+                        {{ ucfirst($assessment->status) }}
                       </span>
                     </p>
                   </div>

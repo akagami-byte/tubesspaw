@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('program_audit_id')->constrained('program_audit')->onDelete('cascade');
             $table->text('pertanyaan');
-            $table->integer('target');
+            $table->text('target');
             $table->text('catatan')->nullable();
             $table->enum('status', ['aktif', 'nonaktif'])->default('aktif');
             $table->timestamps();

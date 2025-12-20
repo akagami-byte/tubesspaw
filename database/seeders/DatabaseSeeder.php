@@ -22,7 +22,7 @@ class DatabaseSeeder extends Seeder
             'username' => 'asesor1',
             'password' => bcrypt('password123'),
             'npp' => '001',
-            'unit_kerja' => 'IT',
+            'unit_kerja' => 'Kantor Pusat Jakarta',
             'role' => 'Asesor'
         ]);
 
@@ -32,7 +32,7 @@ class DatabaseSeeder extends Seeder
             'username' => 'asesor2',
             'password' => bcrypt('password123'),
             'npp' => '002',
-            'unit_kerja' => 'IT',
+            'unit_kerja' => 'Kantor Pusat Jakarta',
             'role' => 'Asesor'
         ]);
         // Asesor 3
@@ -41,7 +41,7 @@ class DatabaseSeeder extends Seeder
             'username' => 'asesor3',
             'password' => bcrypt('password123'),
             'npp' => '003',
-            'unit_kerja' => 'IT',
+            'unit_kerja' => 'Kantor Pusat Jakarta',
             'role' => 'Asesor'
         ]);
         // Asesor 4
@@ -50,7 +50,7 @@ class DatabaseSeeder extends Seeder
             'username' => 'asesor4',
             'password' => bcrypt('password123'),
             'npp' => '004',
-            'unit_kerja' => 'IT',
+            'unit_kerja' => 'Kantor Pusat Jakarta',
             'role' => 'Asesor'
         ]);
         // Asesor 5
@@ -59,29 +59,44 @@ class DatabaseSeeder extends Seeder
             'username' => 'asesor5',
             'password' => bcrypt('password123'),
             'npp' => '005',
-            'unit_kerja' => 'IT',
+            'unit_kerja' => 'Kantor Pusat Jakarta',
             'role' => 'Asesor'
+        ]);
+
+        $this->call([
+            // UserSeeder::class, // Jika ada
+            PertanyaanAuditSeeder::class,
         ]);
 
         // Asesi 1
         User::create([
-            'nama' => 'Asesi Test 1',
+            'nama' => 'Asesi 1',
             'username' => 'asesi1',
             'password' => bcrypt('password123'),
             'npp' => '101',
-            'unit_kerja' => 'HR',
+            'unit_kerja' => 'Kantor Cabang Bandung',
             'role' => 'Asesi'
         ]);
 
         // Asesi 2
         User::create([
-            'nama' => 'Asesi Test 2',
+            'nama' => 'Asesi 2',
             'username' => 'asesi2',
             'password' => bcrypt('password123'),
             'npp' => '102',
-            'unit_kerja' => 'Finance',
+            'unit_kerja' => 'Kantor Wilayah Karanganyar',
             'role' => 'Asesi'
         ]);
+        // Asesi 3
+        User::create([
+            'nama' => 'Asesi Test 3',
+            'username' => 'asesi3',
+            'password' => bcrypt('password123'),
+            'npp' => '103',
+            'unit_kerja' => 'Kantor Wilayah Madiun',
+            'role' => 'Asesi'
+        ]);
+
 
         // Admin/Ketua
         User::create([

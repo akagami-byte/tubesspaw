@@ -19,19 +19,8 @@ class DashboardController extends Controller
         // 1. Total Audit (Program Audit)
         $totalAudit = ProgramAudit::where('created_by', $userId)->count();
 
-        // 2 & 3. Status Audit (Lulus / Tidak Lulus)
-        // Hitung jumlah ProgramAudit yang memiliki setidaknya satu VerifikasiAudit dengan status tertentu
-        $lulusCount = ProgramAudit::where('created_by', $userId)
-            ->whereHas('verifikasiAudits', function ($q) {
-                $q->where('status', 'lulus');
-            })->count();
-
-        $tidakLulusCount = ProgramAudit::where('created_by', $userId)
-            ->whereHas('verifikasiAudits', function ($q) {
-                $q->where('status', 'tidak_lulus');
-            })->count();
-
-        // 4. Donut Chart: Distribusi Hasil Audit
+        // 2, 3 & 4. Status Audit & Donut Chart
+        // Hitung jumlah VerifikasiAudit (bukan Program) yang statusnya Lulus / Tidak Lulus
         $distribusiHasil = VerifikasiAudit::whereHas('programAudit', function ($q) use ($userId) {
                 $q->where('created_by', $userId);
             })
@@ -39,13 +28,24 @@ class DashboardController extends Controller
             ->groupBy('status')
             ->pluck('total', 'status');
 
+        $lulusCount = $distribusiHasil['lulus'] ?? 0;
+        $tidakLulusCount = $distribusiHasil['tidak_lulus'] ?? 0;
+
+        // Hitung Belum Verifikasi (Jumlah Pertanyaan / Jawaban dalam SelfAssessment status 'submitted')
+        $belumVerifikasiCount = \App\Models\JawabanAssessment::whereHas('selfAssessment', function ($q) use ($userId) {
+            $q->where('status', 'submitted')
+              ->whereHas('jadwalAudit.programAudit', function ($q2) use ($userId) {
+                  $q2->where('created_by', $userId);
+              });
+        })->count();
+
         // Normalisasi data chart untuk memastikan label selalu ada meski 0
         $chartData = [
             'labels' => ['Lulus', 'Tidak Lulus', 'Belum Verifikasi'],
             'data' => [
-                $distribusiHasil['lulus'] ?? 0,
-                $distribusiHasil['tidak_lulus'] ?? 0,
-                $distribusiHasil['belum_verifikasi'] ?? 0
+                $lulusCount,
+                $tidakLulusCount,
+                $belumVerifikasiCount
             ]
         ];
 

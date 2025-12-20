@@ -23,9 +23,8 @@ class VerifikasiAudit extends Model
     ];
 
     protected $casts = [
-        'target' => 'integer',
-        'realisasi' => 'integer',
-        'persentase' => 'integer',
+        'target' => 'string',
+        'realisasi' => 'string',
         'status' => 'string',
         'verified_at' => 'datetime'
     ];

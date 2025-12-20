@@ -18,6 +18,22 @@ class StoreJadwalAuditRequest extends FormRequest
     }
 
     /**
+     * Prepare the data for validation.
+     */
+    protected function prepareForValidation()
+    {
+        if ($this->has('anggota_ids') && is_string($this->anggota_ids)) {
+            $anggotaIds = explode(',', $this->anggota_ids);
+            // Filter out empty strings just in case "1,2," was sent
+            $anggotaIds = array_filter($anggotaIds, fn($value) => !is_null($value) && $value !== '');
+            
+            $this->merge([
+                'anggota_ids' => $anggotaIds
+            ]);
+        }
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
@@ -47,21 +63,13 @@ class StoreJadwalAuditRequest extends FormRequest
     public function withValidator($validator)
     {
         $validator->after(function ($validator) {
-            // Normalize anggota_ids to array of integers
-            $anggotaIds = $this->anggota_ids ?? [];
-            if (!is_array($anggotaIds)) {
-                $anggotaIds = [];
-            }
-            $anggotaIds = array_map('intval', $anggotaIds);
-            $ketuaId = (int) $this->ketua_id;
-
             // Validasi: ketua tidak boleh ada di anggota
-            if ($ketuaId && in_array($ketuaId, $anggotaIds, true)) {
+            if ($this->ketua_id && in_array($this->ketua_id, $this->anggota_ids ?? [])) {
                 $validator->errors()->add('ketua_id', 'Ketua tim tidak boleh menjadi anggota');
             }
 
             // Validasi: semua user harus role 'Asesor'
-            $userIds = array_merge([$ketuaId], $anggotaIds);
+            $userIds = array_merge([$this->ketua_id], $this->anggota_ids ?? []);
             $users = User::whereIn('id', $userIds)->get();
             
             foreach ($users as $user) {

@@ -1,8 +1,8 @@
 @extends('layouts.asesor')
 
 @section('content')
-<div class="min-h-screen bg-gray-50 p-6">
-  <div class="max-w-7xl mx-auto">
+<div class="min-h-screen bg-gray-50 p-6 -ml-2">
+  <div class="w-full max-w-7xl">
     <!-- Header -->
     <div class="mb-8">
       <div class="flex items-center justify-between">
@@ -74,12 +74,30 @@
                 </td>
                 <td class="px-6 py-4">
                   <div class="flex gap-2">
-                    <a href="{{ route('program-audit.edit', $program->id) }}" class="inline-flex items-center gap-1 px-3 py-2 bg-teal-500 text-white rounded hover:bg-teal-600 text-sm font-medium transition">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                      </svg>
-                      Edit
-                    </a>
+                    @if($program->status === 'draft')
+                    <button onclick="activateProgram({{ $program->id }})" class="inline-flex items-center gap-1 px-3 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm font-medium transition" title="Aktifkan Program">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Aktifkan
+                    </button>
+                    @endif
+                    @if($program->status === 'aktif' || $program->status === 'selesai')
+                      <a href="{{ route('program-audit.edit', $program->id) }}" class="inline-flex items-center gap-1 px-3 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm font-medium transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                        Lihat
+                      </a>
+                    @else
+                      <a href="{{ route('program-audit.edit', $program->id) }}" class="inline-flex items-center gap-1 px-3 py-2 bg-teal-500 text-white rounded hover:bg-teal-600 text-sm font-medium transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                        </svg>
+                        Edit
+                      </a>
+                    @endif
                     <button onclick="deleteProgram({{ $program->id }})" class="inline-flex items-center gap-1 px-3 py-2 bg-red-500 text-white rounded hover:bg-red-600 text-sm font-medium transition">
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
@@ -171,9 +189,10 @@
         </div>
 
         <!-- Status -->
-        <div>
+        <!-- Status -->
+        <div id="statusContainer" class="hidden">
           <label class="block text-sm font-semibold text-gray-700 mb-2">Status <span class="text-red-500">*</span></label>
-          <select name="status" id="status" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+          <select name="status" id="status" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
             <option value="">Pilih Status</option>
             <option value="draft">Draft</option>
             <option value="aktif">Aktif</option>
@@ -219,6 +238,12 @@
     programIdInput.value = '';
     form.reset();
     document.getElementById('modalTitle').textContent = 'Tambah Program Audit';
+    
+    // Sembunyikan field status saat create new
+    document.getElementById('statusContainer').classList.add('hidden');
+    document.getElementById('status').removeAttribute('required');
+    document.getElementById('status').value = 'draft'; 
+
     clearErrors();
     modal.classList.remove('hidden');
   });
@@ -234,8 +259,13 @@
           document.getElementById('nama_program').value = program.nama_program || '';
           document.getElementById('unit_kerja').value = program.unit_kerja || '';
           document.getElementById('tahun').value = program.tahun || '';
-          document.getElementById('status').value = program.status || '';
           document.getElementById('deskripsi').value = program.deskripsi || '';
+          
+          // Show status field on edit
+          document.getElementById('statusContainer').classList.remove('hidden');
+          document.getElementById('status').setAttribute('required', 'required');
+          document.getElementById('status').value = program.status || '';
+
           document.getElementById('modalTitle').textContent = 'Edit Program Audit';
           clearErrors();
           modal.classList.remove('hidden');
@@ -259,6 +289,29 @@
       alert(data.message);
       if (data.success) location.reload();
     });
+  }
+
+  // Aktifkan program
+  function activateProgram(id) {
+    if (!confirm('Apakah Anda yakin ingin mengaktifkan program ini? Pastikan sudah ada minimal 1 pertanyaan audit aktif.')) return;
+
+    fetch(`/program-audit/${id}/activate`, {
+      method: 'POST',
+      headers: {
+        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+        'Accept': 'application/json'
+      }
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        alert(data.message);
+        location.reload();
+      } else {
+        alert(data.message);
+      }
+    })
+    .catch(e => alert('Error: ' + e.message));
   }
 
   // Tutup modal

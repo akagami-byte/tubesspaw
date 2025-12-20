@@ -14,6 +14,32 @@ use Illuminate\Support\Facades\Auth;
 class VerifikasiAuditController extends Controller
 {
     /**
+     * Tampilkan detail hasil verifikasi untuk self assessment
+     */
+    public function showAssessment(SelfAssessment $selfAssessment)
+    {
+        $program = $selfAssessment->jadwalAudit->programAudit;
+        
+        // Validasi akses (Asesor harus pembuat program)
+        if ($program->created_by !== Auth::id()) {
+            abort(403, 'Anda tidak memiliki akses.');
+        }
+
+        // Load relasi
+        $selfAssessment->load([
+            'asesi',
+            'jawabanAssessments.pertanyaanAudit',
+            'jawabanAssessments.verifikasiAudit' // Load hasil verifikasi per jawaban
+        ]);
+
+        return view('asesor.verifikasi.detail', [
+            'selfAssessment' => $selfAssessment,
+            'program' => $program,
+            'title' => 'Detail Verifikasi'
+        ]);
+    }
+
+    /**
      * Tampilkan daftar verifikasi untuk asesor
      */
     public function index(Request $request)

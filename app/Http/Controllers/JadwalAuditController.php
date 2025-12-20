@@ -19,13 +19,24 @@ class JadwalAuditController extends Controller
     }
 
     // Halaman utama daftar jadwal
-    public function index()
+    public function index(Request $request)
     {
+        $search = $request->input('search');
+
         $jadwals = JadwalAudit::with(['programAudit', 'asesors'])
+                    ->when($search, function ($query, $search) {
+                        return $query->whereHas('programAudit', function ($q) use ($search) {
+                            $q->where('nama_program', 'like', "%{$search}%")
+                              ->orWhere('unit_kerja', 'like', "%{$search}%")
+                              ->orWhere('tahun', 'like', "%{$search}%");
+                        });
+                    })
                     ->orderBy('waktu_pelaksanaan', 'desc')
                     ->paginate(10);
         
-        $programAudits = ProgramAudit::where('created_by', auth()->id())->get();
+        $programAudits = ProgramAudit::where('created_by', auth()->id())
+                            ->where('status', 'aktif')
+                            ->get();
         
         return view('asesor.jadwal.index', compact('jadwals', 'programAudits'));
     }
@@ -33,10 +44,23 @@ class JadwalAuditController extends Controller
     // Form create jadwal (modal content)
     public function create()
     {
-        $programAudits = ProgramAudit::where('created_by', auth()->id())->get();
+        $programAudits = ProgramAudit::where('created_by', auth()->id())
+                            ->where('status', 'aktif')
+                            ->get();
         return response()->json([
             'success' => true,
             'data' => $programAudits
+        ]);
+    }
+
+    // Get list asesor available
+    public function getAsesors()
+    {
+        $asesors = \App\Models\User::asesor()->get(['id', 'nama', 'unit_kerja']);
+        
+        return response()->json([
+            'success' => true,
+            'data' => $asesors
         ]);
     }
 

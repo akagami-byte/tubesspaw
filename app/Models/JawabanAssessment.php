@@ -19,7 +19,7 @@ class JawabanAssessment extends Model
     ];
 
     protected $casts = [
-        'realisasi' => 'integer'
+        'realisasi' => 'string'
     ];
 
     // Relasi ke SelfAssessment
@@ -41,11 +41,5 @@ class JawabanAssessment extends Model
     }
 
     // Hitung persentase achievement
-    public function getPersentaseAttribute()
-    {
-        if ($this->pertanyaanAudit->target == 0) {
-            return 0;
-        }
-        return round(($this->realisasi / $this->pertanyaanAudit->target) * 100, 2);
-    }
+    // Hitung persentase achievement removed
 }
